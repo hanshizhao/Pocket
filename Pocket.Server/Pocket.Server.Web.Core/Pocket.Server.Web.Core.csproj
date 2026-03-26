@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<LangVersion>preview</LangVersion>
+		<TargetFramework>net10.0</TargetFramework>
+		<NoWarn>1701;1702;1591</NoWarn>
+		<DocumentationFile>Pocket.Server.Web.Core.xml</DocumentationFile>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<None Remove="Pocket.Server.Web.Core.xml" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Pocket.Server.Application\Pocket.Server.Application.csproj" />
+		<ProjectReference Include="..\Pocket.Server.Database.Migrations\Pocket.Server.Database.Migrations.csproj" />
+	</ItemGroup>
+
+</Project>
