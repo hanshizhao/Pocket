@@ -1,1 +1,6 @@
 /CMYR_ERP
+
+
+# 配置文件
+Pocket.Server/**/appsettings.Development.json
+Pocket.Server/**/appsettings.Production.json
