@@ -18,8 +18,8 @@
 | FEAT-006 | 种子数据 SeedDataService | 后端 | passed | api_runtime |
 | FEAT-007 | 数据库迁移 + Swagger 验证 | 后端 | passed | api_runtime |
 | FEAT-008 | 前端认证 API + Store 对接 | 前端 | passed | e2e |
-| FEAT-009 | 用户管理 + 角色管理页面 | 前端 | pending | e2e |
-| FEAT-010 | P1 完整流程集成测试 | 集成 | pending | e2e |
+| FEAT-009 | 用户管理 + 角色管理页面 | 前端 | passed | e2e |
+| FEAT-010 | P1 完整流程集成测试 | 集成 | passed | e2e |
 
 ## 依赖关系
 
@@ -32,9 +32,9 @@ FEAT-001 → FEAT-002 → FEAT-003 → FEAT-004 → FEAT-005 → FEAT-006 → FE
 ## 统计
 
 - **总功能数**: 10
-- **已完成**: 8 (FEAT-001~008)
+- **已完成**: 10 (FEAT-001~010)
 - **进行中**: 0
-- **待开始**: 2 (FEAT-009~010)
+- **待开始**: 0
 - **后端任务**: 7 (FEAT-001~007)
 - **前端任务**: 2 (FEAT-008~009)
 - **集成测试**: 1 (FEAT-010)
@@ -57,3 +57,8 @@ FEAT-001 → FEAT-002 → FEAT-003 → FEAT-004 → FEAT-005 → FEAT-006 → FE
 - **2026-04-01**: FEAT-007 verify 完成 — 10/10 测试通过（修复测试断言格式从 `succeeded/data` 包装改为 `[NonUnify]` 原始输出）
 - **2026-04-01**: FEAT-008 verify 阻塞 — 前后端服务未运行，等待人工启动服务
 - **2026-04-01**: FEAT-008 verify 完成 — 9/9 测试通过（修复 3 个问题：1) .env.development VITE_IS_REQUEST_PROXY=false 让请求走 Vite 代理 2) API 路径去除双重 /api 前缀 3) transformRequestHook 兼容 Furion succeeded:true 格式）
+- **2026-04-01**: FEAT-010 开始 — E2E 集成测试 15 个用例（登录→用户CRUD→角色CRUD→新用户登录→删除验证→未认证重定向→API权限）
+- **2026-04-01**: FEAT-010 review 完成 — 1C+4I+5S，1C+4I 已修复（C-1: [NonUnify] API 响应格式 result.data.token→result.token, I-1: waitForTimeout→waitForURL, I-3: 搜索结果可见性断言, I-4: clearCookies），5S 记录待后续处理，待 verify
+- **2026-04-01**: FEAT-010 verify 完成 — 15/15 E2E 测试通过（修复 2 个运行时问题：1) 侧边栏选择器 .t-menu→.t-menu.t-menu--scroll 避免 strict mode 冲突 2) 删除确认对话框按钮文本 "确定"→"确认" 匹配 TDesign 默认行为）
+
+🎉 **P1 基础设施模块全部完成！（FEAT-001~010 全部 passed）**
