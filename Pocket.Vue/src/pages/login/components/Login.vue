@@ -96,7 +96,7 @@ const userStore = useUserStore();
 const INITIAL_DATA = {
   phone: '',
   account: 'admin',
-  password: 'admin',
+  password: 'admin123',
   verifyCode: '',
   checked: false,
 };
@@ -143,9 +143,10 @@ const onSubmit = async (ctx: SubmitContext) => {
       const redirect = route.query.redirect as string;
       const redirectUrl = redirect ? decodeURIComponent(redirect) : '/dashboard';
       router.push(redirectUrl);
-    } catch (e) {
-      console.log(e);
-      MessagePlugin.error(e.message);
+    } catch (e: any) {
+      console.error('登录失败:', e);
+      const errorMessage = e?.message || '登录失败，请稍后重试';
+      MessagePlugin.error(errorMessage);
     }
   }
 };

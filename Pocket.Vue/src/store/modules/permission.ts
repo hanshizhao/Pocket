@@ -10,14 +10,20 @@ import { transformObjectToRoute } from '@/utils/route';
 /**
  * 将后端 Permission 树转换为 RouteItem 格式
  * 后端 PermissionOutput: Id, ParentId, Name, Code, Type, Path, Icon, Sort, Children
+ * Type 层级: 1=目录(LAYOUT) 2=菜单(页面) 3=按钮(过滤)
  * 前端 RouteItem: path, name, component, redirect, meta, children
  */
 function convertPermissionToRoute(permissions: any[]): RouteItem[] {
   return permissions.map((perm) => {
+    // 按钮类型（type === 3）不作为路由
+    if (perm.type === 3) {
+      return null;
+    }
+
     const routeItem: RouteItem = {
       path: perm.path || `/${perm.code.toLowerCase()}`,
       name: perm.code,
-      component: perm.type === 1 ? 'LAYOUT' : undefined,
+      component: perm.type === 1 ? 'LAYOUT' : perm.path?.replace(/^\//, ''),
       meta: {
         title: typeof perm.name === 'object' ? perm.name : { zh: perm.name, en: perm.name },
         icon: perm.icon || undefined,
@@ -25,11 +31,6 @@ function convertPermissionToRoute(permissions: any[]): RouteItem[] {
       },
       children: perm.children?.length > 0 ? convertPermissionToRoute(perm.children) : undefined,
     };
-
-    // 如果是按钮类型（type === 2），不作为路由
-    if (perm.type === 2) {
-      return null;
-    }
 
     return routeItem;
   }).filter(Boolean) as RouteItem[];
@@ -64,14 +65,21 @@ export const usePermissionStore = defineStore('permission', {
         const permissionTree = await getPermissionTree();
 
         // 转换为前端路由格式
-        const routeItems = convertPermissionToRoute(permissionTree);
+        let routeItems = convertPermissionToRoute(permissionTree);
+
+        // 去重：跳过已在 fixedRouterList 中静态定义的路由（如系统管理）
+        const fixedPaths = new Set(
+          fixedRouterList.map((r: RouteRecordRaw) => r.path),
+        );
+        routeItems = routeItems.filter((r) => !fixedPaths.has(r.path));
 
         // 使用 transformObjectToRoute 处理路由组件
-        this.asyncRoutes = transformObjectToRoute(routeItems);
+        this.asyncRoutes = routeItems.length > 0 ? transformObjectToRoute(routeItems) : [];
         await this.initRoutes();
         return this.asyncRoutes;
       } catch (error) {
-        throw new Error("Can't build routes", error);
+        const msg = error instanceof Error ? error.message : String(error);
+        throw new Error(`构建路由失败: ${msg}`, { cause: error });
       }
     },
     async restoreRoutes() {

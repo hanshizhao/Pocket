@@ -20,3 +20,19 @@ export interface RouteItem {
   meta: RouteMeta;
   children?: Array<RouteItem>;
 }
+
+/**
+ * 后端权限输出（树形结构）
+ * 对应后端 PermissionOutput
+ */
+export interface PermissionOutput {
+  id: number;
+  parentId: number | null;
+  name: string;
+  code: string;
+  type: number;
+  path: string;
+  icon: string;
+  sort: number;
+  children: PermissionOutput[];
+}
