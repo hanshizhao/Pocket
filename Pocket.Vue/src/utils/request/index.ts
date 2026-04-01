@@ -47,7 +47,8 @@ const transform: AxiosTransform = {
     const { code } = data;
 
     // 这里逻辑可以根据项目进行修改
-    const hasSuccess = data && code === 0;
+    // 兼容两种格式：TDesign { code: 0 } 和 Furion { succeeded: true }
+    const hasSuccess = data && (code === 0 || data.succeeded === true);
     if (hasSuccess) {
       return data.data;
     }
@@ -117,10 +118,9 @@ const transform: AxiosTransform = {
     const { token } = userStore;
 
     if (token && (config as Recordable)?.requestOptions?.withToken !== false) {
-      // jwt token
-      (config as Recordable).headers.Authorization = options.authenticationScheme
-        ? `${options.authenticationScheme} ${token}`
-        : token;
+      // jwt token - 统一添加 Bearer 前缀
+      const scheme = options.authenticationScheme || 'Bearer';
+      (config as Recordable).headers.Authorization = `${scheme} ${token}`;
     }
     return config;
   },

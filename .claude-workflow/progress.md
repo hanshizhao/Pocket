@@ -17,7 +17,7 @@
 | FEAT-005 | UserService/RoleService/PermissionService CRUD | 后端 | passed | api_runtime |
 | FEAT-006 | 种子数据 SeedDataService | 后端 | passed | api_runtime |
 | FEAT-007 | 数据库迁移 + Swagger 验证 | 后端 | passed | api_runtime |
-| FEAT-008 | 前端认证 API + Store 对接 | 前端 | pending | e2e |
+| FEAT-008 | 前端认证 API + Store 对接 | 前端 | passed | e2e |
 | FEAT-009 | 用户管理 + 角色管理页面 | 前端 | pending | e2e |
 | FEAT-010 | P1 完整流程集成测试 | 集成 | pending | e2e |
 
@@ -32,9 +32,9 @@ FEAT-001 → FEAT-002 → FEAT-003 → FEAT-004 → FEAT-005 → FEAT-006 → FE
 ## 统计
 
 - **总功能数**: 10
-- **已完成**: 7 (FEAT-001~007)
+- **已完成**: 8 (FEAT-001~008)
 - **进行中**: 0
-- **待开始**: 3 (FEAT-008~010)
+- **待开始**: 2 (FEAT-009~010)
 - **后端任务**: 7 (FEAT-001~007)
 - **前端任务**: 2 (FEAT-008~009)
 - **集成测试**: 1 (FEAT-010)
@@ -55,3 +55,5 @@ FEAT-001 → FEAT-002 → FEAT-003 → FEAT-004 → FEAT-005 → FEAT-006 → FE
 - **2026-04-01**: FEAT-007 review 完成 — 1C+5I+5S，1C 已修复（添加 Database.Migrate() 自动应用迁移），5I 记录待 verify 验证，待 verify
 - **2026-04-01**: FEAT-007 minor 全部修复 — S-1 LangVersion→latest, S-2 Swagger 元数据自定义, S-3 DateTimeOffset 注释说明, S-4 测试凭据环境变量化, S-5 HTTPS 重定向仅生产环境
 - **2026-04-01**: FEAT-007 verify 完成 — 10/10 测试通过（修复测试断言格式从 `succeeded/data` 包装改为 `[NonUnify]` 原始输出）
+- **2026-04-01**: FEAT-008 verify 阻塞 — 前后端服务未运行，等待人工启动服务
+- **2026-04-01**: FEAT-008 verify 完成 — 9/9 测试通过（修复 3 个问题：1) .env.development VITE_IS_REQUEST_PROXY=false 让请求走 Vite 代理 2) API 路径去除双重 /api 前缀 3) transformRequestHook 兼容 Furion succeeded:true 格式）
