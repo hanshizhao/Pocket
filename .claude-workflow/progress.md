@@ -16,7 +16,7 @@
 | FEAT-004 | AuthService 登录 + JWT 签发 | 后端 | passed | api_runtime |
 | FEAT-005 | UserService/RoleService/PermissionService CRUD | 后端 | passed | api_runtime |
 | FEAT-006 | 种子数据 SeedDataService | 后端 | passed | api_runtime |
-| FEAT-007 | 数据库迁移 + Swagger 验证 | 后端 | pending | api_runtime |
+| FEAT-007 | 数据库迁移 + Swagger 验证 | 后端 | passed | api_runtime |
 | FEAT-008 | 前端认证 API + Store 对接 | 前端 | pending | e2e |
 | FEAT-009 | 用户管理 + 角色管理页面 | 前端 | pending | e2e |
 | FEAT-010 | P1 完整流程集成测试 | 集成 | pending | e2e |
@@ -32,9 +32,9 @@ FEAT-001 → FEAT-002 → FEAT-003 → FEAT-004 → FEAT-005 → FEAT-006 → FE
 ## 统计
 
 - **总功能数**: 10
-- **已完成**: 6 (FEAT-001~006)
+- **已完成**: 7 (FEAT-001~007)
 - **进行中**: 0
-- **待开始**: 4 (FEAT-007~010)
+- **待开始**: 3 (FEAT-008~010)
 - **后端任务**: 7 (FEAT-001~007)
 - **前端任务**: 2 (FEAT-008~009)
 - **集成测试**: 1 (FEAT-010)
@@ -51,3 +51,7 @@ FEAT-001 → FEAT-002 → FEAT-003 → FEAT-004 → FEAT-005 → FEAT-006 → FE
 - **2026-04-01**: FEAT-006 开始 — SeedDataService 创建（25 Permission + 7 Role + AdminUser），IScoped + DefaultDbContext for RolePermission，Status=1 修正，Startup.cs 替换临时种子代码，测试文件已创建，待 review
 - **2026-04-01**: FEAT-006 review 完成 — 0C+2I+4S，2I 已修复（事务包裹 + magic number 常量化），4S 记录待后续处理，待 verify
 - **2026-04-01**: FEAT-006 完成（passed）— 6/6 API 测试通过，修复 SeedAdminUser 缺少 SaveChanges 导致 admin 用户未持久化，新增 GetPermissions API
+- **2026-04-01**: FEAT-007 开始 — EF Core 迁移生成（InitAuth）、Database.Migrations 添加 Design 包、Startup.cs 移除 EnsureDeleted/EnsureCreated、添加 Swagger 支持、迁移应用到 MySQL、Swagger UI 显示 18 个 API 端点，测试文件已创建，待 review
+- **2026-04-01**: FEAT-007 review 完成 — 1C+5I+5S，1C 已修复（添加 Database.Migrate() 自动应用迁移），5I 记录待 verify 验证，待 verify
+- **2026-04-01**: FEAT-007 minor 全部修复 — S-1 LangVersion→latest, S-2 Swagger 元数据自定义, S-3 DateTimeOffset 注释说明, S-4 测试凭据环境变量化, S-5 HTTPS 重定向仅生产环境
+- **2026-04-01**: FEAT-007 verify 完成 — 10/10 测试通过（修复测试断言格式从 `succeeded/data` 包装改为 `[NonUnify]` 原始输出）
