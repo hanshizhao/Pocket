@@ -233,18 +233,20 @@ git add -A && git commit -m "feat: switch EF Core to MySQL provider and configur
 
 `Pocket.Server.Core/Entities/BaseEntity.cs`：
 ```csharp
+using Furion.DatabaseAccessor;
+
 namespace Pocket.Server.Core.Entities;
 
-public abstract class BaseEntity
+/// <summary>
+/// 审计基类。继承 Entity<long> 以启用 Furion 自动实体发现。
+/// Entity<long> 自动提供: Id, CreatedTime, UpdatedTime, IsDeleted
+/// </summary>
+public abstract class BaseEntity : Entity<long>
 {
-    public long Id { get; set; }
-    public bool IsDeleted { get; set; } = false;
     public long? CreatedBy { get; set; }
     public string? CreatedByName { get; set; }
-    public DateTime CreatedTime { get; set; } = DateTime.UtcNow;
     public long? UpdatedBy { get; set; }
     public string? UpdatedByName { get; set; }
-    public DateTime? UpdatedTime { get; set; }
 }
 ```
 
@@ -427,7 +429,10 @@ public class RolePermissionConfig : IEntityTypeConfiguration<RolePermission>
 }
 ```
 
-- [ ] **Step 7: 更新 DefaultDbContext 注册 DbSet**
+- [ ] **Step 7: 更新 DefaultDbContext（仅注册复合键实体）**
+
+> Furion 自动发现所有继承 `Entity<long>` 的实体（User, Role, Permission），无需手动添加 `DbSet`。
+> 仅 `RolePermission`（复合键，不继承 `Entity<long>`）需要手动注册。
 
 ```csharp
 using Furion.DatabaseAccessor;
@@ -443,9 +448,8 @@ public class DefaultDbContext : AppDbContext<DefaultDbContext>
     {
     }
 
-    public DbSet<User> Users { get; set; }
-    public DbSet<Role> Roles { get; set; }
-    public DbSet<Permission> Permissions { get; set; }
+    // User, Role, Permission 通过 Entity<long> 自动发现，无需手动注册
+    // RolePermission 为复合键实体，需手动注册
     public DbSet<RolePermission> RolePermissions { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -1299,11 +1303,15 @@ git add -A && git commit -m "feat: add user, role, permission CRUD services"
 - Create: `Pocket.Server.Application/Seed/SeedDataService.cs`
 - Modify: `Pocket.Server.Web.Core/Startup.cs`
 
-- [ ] **Step 1: 创建 SeedDataService**
+> **设计说明：** 采用 `SeedDataService`（ITransient）而非 `IEntitySeedData<T>` 接口。
+> 原因：种子数据存在跨实体依赖（User→Role→Permission→RolePermission），需要严格按顺序执行。
+> `IEntitySeedData<T>` 各类独立执行、顺序不可控，无法保证依赖关系。
+> 使用硬编码 ID（雪花ID 与小整数不冲突）避免动态查询依赖。
+
+- [ ] **Step 1: 创建 SeedDataService（使用硬编码 ID）**
 
 ```csharp
 using Furion.DependencyInjection;
-using Microsoft.EntityFrameworkCore;
 using Pocket.Server.EntityFramework.Core.Entities;
 
 namespace Pocket.Server.Application.Seed;
@@ -1314,6 +1322,9 @@ public class SeedDataService : ITransient
     private readonly IRepository<User> _userRepo;
     private readonly IRepository<Permission> _permRepo;
     private readonly IRepository<RolePermission> _rpRepo;
+
+    // 硬编码种子 ID：小整数不与雪花 ID 冲突
+    private const long AdminRoleId = 101;
 
     public SeedDataService(
         IRepository<Role> roleRepo,
@@ -1385,30 +1396,21 @@ public class SeedDataService : ITransient
 
         var roles = new List<Role>
         {
-            new() { Name = "管理员", Code = "ADMIN", Description = "系统管理员，拥有所有权限" },
-            new() { Name = "业务员", Code = "SALES", Description = "报价创建、合同管理" },
-            new() { Name = "合同审核", Code = "CONTRACT_REVIEW", Description = "合同审核" },
-            new() { Name = "化验室", Code = "LAB", Description = "报价定价、处方管理、物料管理" },
-            new() { Name = "生产车间", Code = "PRODUCTION", Description = "生产计划、称料、质检入库" },
-            new() { Name = "技术审核", Code = "TECH", Description = "报价技术审核" },
-            new() { Name = "总经理", Code = "BOSS", Description = "报价最终审核" },
+            new() { Id = AdminRoleId, Name = "管理员", Code = "ADMIN", Description = "系统管理员，拥有所有权限" },
+            new() { Id = 102, Name = "业务员", Code = "SALES", Description = "报价创建、合同管理" },
+            new() { Id = 103, Name = "合同审核", Code = "CONTRACT_REVIEW", Description = "合同审核" },
+            new() { Id = 104, Name = "化验室", Code = "LAB", Description = "报价定价、处方管理、物料管理" },
+            new() { Id = 105, Name = "生产车间", Code = "PRODUCTION", Description = "生产计划、称料、质检入库" },
+            new() { Id = 106, Name = "技术审核", Code = "TECH", Description = "报价技术审核" },
+            new() { Id = 107, Name = "总经理", Code = "BOSS", Description = "报价最终审核" },
         };
 
         foreach (var r in roles) _roleRepo.Insert(r);
 
-        // 查找管理员角色（通过 Code 查找，获取雪花ID）
-        var adminRole = _roleRepo.AsQueryable().First(r => r.Code == "ADMIN");
-
-        // 获取所有权限的 ID
-        var allPermIds = _permRepo.AsQueryable().Select(p => p.Id).ToList();
-        foreach (var pid in allPermIds)
-            _rpRepo.Insert(new RolePermission { RoleId = adminRole.Id, PermissionId = pid });
-
-        // 保存管理员角色 ID 供 SeedAdminUser 使用
-        _adminRoleId = adminRole.Id;
+        // 管理员角色拥有所有权限（使用硬编码 ID，无需查询）
+        for (var pid = 1; pid <= 25; pid++)
+            _rpRepo.Insert(new RolePermission { RoleId = AdminRoleId, PermissionId = pid });
     }
-
-    private long _adminRoleId;
 
     private void SeedAdminUser()
     {
@@ -1416,18 +1418,21 @@ public class SeedDataService : ITransient
 
         _userRepo.Insert(new User
         {
+            Id = 1001,
             Username = "admin",
             Password = BCrypt.Net.BCrypt.HashPassword("admin123"),
             RealName = "系统管理员",
             Department = "管理员",
-            RoleId = _adminRoleId,
+            RoleId = AdminRoleId,  // 硬编码 admin 角色 ID
             Status = 0
         });
     }
 }
 ```
 
-> **注意：** 种子数据使用手动指定 ID，需在 DbContext 的 `OnModelCreating` 中使用 `modelBuilder.Entity<Permission>().Property(p => p.Id).ValueGeneratedNever()` 对种子实体禁用自动 ID 生成。或者改用 EF Core 的 `HasData()` 方法在 `OnModelCreating` 中配置种子数据，这样可以完全避免 ID 冲突问题。
+> **为什么用 SeedDataService 而非 IEntitySeedData：**
+> 种子数据有严格的依赖链 Permission→Role→RolePermission→User。`IEntitySeedData<T>` 各自独立执行、无顺序保证，会导致依赖缺失。
+> 硬编码 ID（小整数）与雪花 ID（19位大数）不冲突，Furion 的雪花生成器遇到非零 Id 会跳过。
 
 - [ ] **Step 2: 在 Startup.cs 中触发种子数据**
 

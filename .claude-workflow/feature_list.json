@@ -62,25 +62,27 @@
       "test_type": "static",
       "description": "后端实体 — BaseEntity + User/Role/Permission/RolePermission + EF 配置",
       "acceptance_criteria": [
-        "创建 BaseEntity 审计基类（Id, IsDeleted, CreatedBy 等）",
+        "创建 BaseEntity 审计基类（继承 Entity<long>，自动启用 Furion 实体发现）",
+        "Entity<long> 提供: Id, CreatedTime, UpdatedTime, IsDeleted",
+        "BaseEntity 额外添加: CreatedBy, CreatedByName, UpdatedBy, UpdatedByName"
         "创建 User 实体含 Username, Password, RealName, Phone, Department, RoleId, Status",
         "创建 Role 实体含 Name, Code, Description + RolePermissions 导航",
         "创建 Permission 实体含 ParentId, Name, Code, Type, Path, Icon, Sort + 自引用树",
         "创建 RolePermission 多对多关联实体",
         "创建 4 个 EF Core Fluent API 配置类",
-        "DefaultDbContext 注册 4 个 DbSet 并 ApplyConfigurationsFromAssembly",
+        "DefaultDbContext 仅手动注册 DbSet<RolePermission>（复合键），User/Role/Permission 通过 Entity<long> 自动发现",
         "dotnet build 编译成功"
       ],
       "implementation_steps": [
         {
           "step": 1,
-          "action": "创建 BaseEntity 审计基类",
+          "action": "创建 BaseEntity 审计基类（继承 Entity<long>， Furion 自动发现实体）",
           "file": "Pocket.Server.Core/Entities/BaseEntity.cs",
-          "code_hint": "public abstract class BaseEntity { public long Id { get; set; } ... }"
+          "code_hint": "public abstract class BaseEntity : Entity<long> { public long? CreatedBy { get; set; } public string? CreatedByName { get; set; } public long? UpdatedBy { get; set; } public string? UpdatedByName { get; set; } }"
         },
         {
           "step": 2,
-          "action": "创建 User 实体",
+          "action": "创建 User 实体（继承 BaseEntity : Entity<long>）",
           "file": "Pocket.Server.EntityFramework.Core/Entities/User.cs",
           "code_hint": "public class User : BaseEntity { public string Username { get; set; } ... }"
         },
@@ -110,9 +112,9 @@
         },
         {
           "step": 7,
-          "action": "更新 DefaultDbContext 注册 DbSet + ApplyConfigurations",
+          "action": "更新 DefaultDbContext（仅 DbSet<RolePermission>，复合键实体手动注册）",
           "file": "Pocket.Server.EntityFramework.Core/DbContexts/DefaultDbContext.cs",
-          "code_hint": "DbSet<User> Users, DbSet<Role> Roles, ... OnModelCreating ApplyConfigurationsFromAssembly"
+          "code_hint": "User/Role/Permission 通过 Entity<long> 自动发现； 仅 DbSet<RolePermission> 手动注册 + ApplyConfigurationsFromAssembly"
         },
         {
           "step": 8,
