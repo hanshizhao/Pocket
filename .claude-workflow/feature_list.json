@@ -198,11 +198,32 @@
         }
       ],
       "test_file": "tests/api-runtime/feat-013-process-systemconfig-services.spec.ts",
-      "status": "pending",
+      "status": "passed",
+      "completed_at": "2026-04-01T16:00:00Z",
+      "failure_info": null,
+      "review": {
+        "last_review_at": "2026-04-01T15:30:00Z",
+        "reviewer": "superpowers:code-reviewer",
+        "status": "passed",
+        "issues": {
+          "critical": 0,
+          "important": 0,
+          "minor": 0
+        },
+        "fixed_in_review": [
+          "I-1: ProcessNodeAppService 补充 GetById 方法 + IProcessService.GetNodeById",
+          "I-2: SystemConfigService.UpdateParameter 增加 value 空值校验",
+          "I-3: SystemConfigService.UpdateBin 增加 Name 空值校验",
+          "I-4: ProcessService CreateGroup/UpdateGroup 增加 NodeMapping NodeId FK 校验",
+          "I-5: ProcessService CreateNode/UpdateNode 增加 EquipmentId FK 校验（注入 IRepository<Equipment>）",
+          "M-1: WeighingBinConfigInput.Name 增加 = string.Empty 默认初始化"
+        ]
+      },
       "verification": {
-        "api_routes_checked": false,
-        "e2e_tests_created": false,
-        "e2e_tests_passed": false,
+        "api_routes_checked": true,
+        "e2e_tests_created": true,
+        "e2e_tests_passed": true,
+        "verified_at": "2026-04-01T16:00:00Z",
         "api_routes": {
           "base": "/api",
           "endpoints": [

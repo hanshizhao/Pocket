@@ -621,6 +621,406 @@
             构建权限树（O(n) 复杂度 + 深度保护 + 循环引用检测）
             </summary>
         </member>
+        <member name="T:Pocket.Server.Application.Process.Dtos.ProcessGroupInput">
+            <summary>
+            工艺路线新增/编辑输入
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessGroupInput.Id">
+            <summary>
+            路线 ID（编辑时传入）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessGroupInput.Code">
+            <summary>
+            路线编码（唯一）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessGroupInput.Name">
+            <summary>
+            路线名称
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessGroupInput.Remark">
+            <summary>
+            备注
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessGroupInput.NodeMappings">
+            <summary>
+            包含的节点映射列表
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Process.Dtos.NodeMappingInput">
+            <summary>
+            节点映射输入（路线中的节点关联）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.NodeMappingInput.NodeId">
+            <summary>
+            工艺节点 ID
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.NodeMappingInput.SortOrder">
+            <summary>
+            排序序号
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Process.Dtos.ProcessGroupOutput">
+            <summary>
+            工艺路线输出
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessGroupOutput.Id">
+            <summary>
+            路线 ID
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessGroupOutput.Code">
+            <summary>
+            路线编码
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessGroupOutput.Name">
+            <summary>
+            路线名称
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessGroupOutput.Remark">
+            <summary>
+            备注
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessGroupOutput.Nodes">
+            <summary>
+            路线中包含的节点列表
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessGroupOutput.CreatedTime">
+            <summary>
+            创建时间
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Process.Dtos.ProcessNodeInGroup">
+            <summary>
+            工艺路线中的节点信息
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessNodeInGroup.NodeId">
+            <summary>
+            节点 ID
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessNodeInGroup.NodeName">
+            <summary>
+            节点名称
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessNodeInGroup.SortOrder">
+            <summary>
+            排序序号
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Process.Dtos.ProcessGroupQueryInput">
+            <summary>
+            工艺路线查询输入（分页）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessGroupQueryInput.PageNumber">
+            <summary>
+            页码（从 1 开始）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessGroupQueryInput.PageSize">
+            <summary>
+            每页条数
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessGroupQueryInput.Keyword">
+            <summary>
+            关键词（模糊搜索编码或名称）
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Process.Dtos.ProcessNodeInput">
+            <summary>
+            工艺节点新增/编辑输入
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessNodeInput.Id">
+            <summary>
+            节点 ID（编辑时传入）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessNodeInput.Sequence">
+            <summary>
+            节点顺序
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessNodeInput.Code">
+            <summary>
+            节点编码（唯一）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessNodeInput.Name">
+            <summary>
+            节点名称
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessNodeInput.Remark">
+            <summary>
+            备注
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessNodeInput.EquipmentIds">
+            <summary>
+            关联设备 ID 列表
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Process.Dtos.ProcessNodeOutput">
+            <summary>
+            工艺节点输出
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessNodeOutput.Id">
+            <summary>
+            节点 ID
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessNodeOutput.Sequence">
+            <summary>
+            节点顺序
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessNodeOutput.Code">
+            <summary>
+            节点编码
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessNodeOutput.Name">
+            <summary>
+            节点名称
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessNodeOutput.Remark">
+            <summary>
+            备注
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessNodeOutput.EquipmentIds">
+            <summary>
+            关联设备 ID 列表
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessNodeOutput.CreatedTime">
+            <summary>
+            创建时间
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Process.Dtos.ProcessNodeQueryInput">
+            <summary>
+            工艺节点查询输入（分页）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessNodeQueryInput.PageNumber">
+            <summary>
+            页码（从 1 开始）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessNodeQueryInput.PageSize">
+            <summary>
+            每页条数
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Process.Dtos.ProcessNodeQueryInput.Keyword">
+            <summary>
+            关键词（模糊搜索编码或名称）
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Process.ProcessGroupAppService">
+            <summary>
+            工艺路线 API 服务
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.ProcessGroupAppService.GetList(Pocket.Server.Application.Process.Dtos.ProcessGroupQueryInput)">
+            <summary>
+            分页查询工艺路线列表
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.ProcessGroupAppService.GetById(System.Int64)">
+            <summary>
+            根据 ID 获取工艺路线
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.ProcessGroupAppService.Post(Pocket.Server.Application.Process.Dtos.ProcessGroupInput)">
+            <summary>
+            新增工艺路线
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.ProcessGroupAppService.Put(Pocket.Server.Application.Process.Dtos.ProcessGroupInput)">
+            <summary>
+            编辑工艺路线
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.ProcessGroupAppService.Delete(System.Int64)">
+            <summary>
+            删除工艺路线
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Process.ProcessNodeAppService">
+            <summary>
+            工艺节点 API 服务
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.ProcessNodeAppService.GetList(Pocket.Server.Application.Process.Dtos.ProcessNodeQueryInput)">
+            <summary>
+            分页查询工艺节点列表
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.ProcessNodeAppService.GetById(System.Int64)">
+            <summary>
+            根据 ID 获取工艺节点
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.ProcessNodeAppService.GetAll">
+            <summary>
+            获取全部工艺节点（不分页）
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.ProcessNodeAppService.Post(Pocket.Server.Application.Process.Dtos.ProcessNodeInput)">
+            <summary>
+            新增工艺节点
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.ProcessNodeAppService.Put(Pocket.Server.Application.Process.Dtos.ProcessNodeInput)">
+            <summary>
+            编辑工艺节点
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.ProcessNodeAppService.Delete(System.Int64)">
+            <summary>
+            删除工艺节点
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Process.Services.IProcessService">
+            <summary>
+            工艺管理服务接口
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.Services.IProcessService.GetNodeList(Pocket.Server.Application.Process.Dtos.ProcessNodeQueryInput)">
+            <summary>
+            分页查询工艺节点列表
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.Services.IProcessService.GetNodeById(System.Int64)">
+            <summary>
+            根据 ID 获取工艺节点
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.Services.IProcessService.GetNodeAll">
+            <summary>
+            获取全部工艺节点（不分页）
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.Services.IProcessService.CreateNode(Pocket.Server.Application.Process.Dtos.ProcessNodeInput)">
+            <summary>
+            创建工艺节点
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.Services.IProcessService.UpdateNode(Pocket.Server.Application.Process.Dtos.ProcessNodeInput)">
+            <summary>
+            更新工艺节点
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.Services.IProcessService.DeleteNode(System.Int64)">
+            <summary>
+            删除工艺节点
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.Services.IProcessService.GetGroupList(Pocket.Server.Application.Process.Dtos.ProcessGroupQueryInput)">
+            <summary>
+            分页查询工艺路线列表
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.Services.IProcessService.GetGroupById(System.Int64)">
+            <summary>
+            根据 ID 获取工艺路线（含节点详情）
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.Services.IProcessService.CreateGroup(Pocket.Server.Application.Process.Dtos.ProcessGroupInput)">
+            <summary>
+            创建工艺路线
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.Services.IProcessService.UpdateGroup(Pocket.Server.Application.Process.Dtos.ProcessGroupInput)">
+            <summary>
+            更新工艺路线
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.Services.IProcessService.DeleteGroup(System.Int64)">
+            <summary>
+            删除工艺路线
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Process.Services.ProcessService">
+            <summary>
+            工艺管理服务实现
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.Services.ProcessService.GetNodeList(Pocket.Server.Application.Process.Dtos.ProcessNodeQueryInput)">
+            <summary>
+            分页查询工艺节点列表
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.Services.ProcessService.GetNodeById(System.Int64)">
+            <summary>
+            根据 ID 获取工艺节点
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.Services.ProcessService.GetNodeAll">
+            <summary>
+            获取全部工艺节点（不分页）
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.Services.ProcessService.CreateNode(Pocket.Server.Application.Process.Dtos.ProcessNodeInput)">
+            <summary>
+            创建工艺节点
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.Services.ProcessService.UpdateNode(Pocket.Server.Application.Process.Dtos.ProcessNodeInput)">
+            <summary>
+            更新工艺节点
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.Services.ProcessService.DeleteNode(System.Int64)">
+            <summary>
+            删除工艺节点（硬删除 — 同时清理关联映射和设备关联）
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.Services.ProcessService.GetGroupList(Pocket.Server.Application.Process.Dtos.ProcessGroupQueryInput)">
+            <summary>
+            分页查询工艺路线列表
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.Services.ProcessService.GetGroupById(System.Int64)">
+            <summary>
+            根据 ID 获取工艺路线（含节点详情）
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.Services.ProcessService.CreateGroup(Pocket.Server.Application.Process.Dtos.ProcessGroupInput)">
+            <summary>
+            创建工艺路线
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.Services.ProcessService.UpdateGroup(Pocket.Server.Application.Process.Dtos.ProcessGroupInput)">
+            <summary>
+            更新工艺路线
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Process.Services.ProcessService.DeleteGroup(System.Int64)">
+            <summary>
+            删除工艺路线（硬删除 — 同时清理关联映射）
+            </summary>
+        </member>
         <member name="T:Pocket.Server.Application.Role.Dtos.RoleInput">
             <summary>
             角色新增/编辑输入
@@ -819,6 +1219,161 @@
         <member name="T:Pocket.Server.Application.Seed.SeedDataService">
             <summary>
             种子数据服务 — 按依赖顺序初始化 Permission → Role → RolePermission → User
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.SystemConfig.Dtos.SystemParameterOutput">
+            <summary>
+            系统参数输出
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.SystemConfig.Dtos.SystemParameterOutput.Id">
+            <summary>
+            参数 ID
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.SystemConfig.Dtos.SystemParameterOutput.Key">
+            <summary>
+            参数键
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.SystemConfig.Dtos.SystemParameterOutput.Value">
+            <summary>
+            参数值
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.SystemConfig.Dtos.SystemParameterOutput.Description">
+            <summary>
+            参数描述
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.SystemConfig.Dtos.SystemParameterOutput.CreatedTime">
+            <summary>
+            创建时间
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.SystemConfig.Dtos.WeighingBinConfigInput">
+            <summary>
+            称量槽配置更新输入
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.SystemConfig.Dtos.WeighingBinConfigInput.Id">
+            <summary>
+            配置 ID
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.SystemConfig.Dtos.WeighingBinConfigInput.Name">
+            <summary>
+            槽名称
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.SystemConfig.Dtos.WeighingBinConfigOutput">
+            <summary>
+            称量槽配置输出
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.SystemConfig.Dtos.WeighingBinConfigOutput.Id">
+            <summary>
+            配置 ID
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.SystemConfig.Dtos.WeighingBinConfigOutput.BinNumber">
+            <summary>
+            槽号
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.SystemConfig.Dtos.WeighingBinConfigOutput.Name">
+            <summary>
+            槽名称
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.SystemConfig.Dtos.WeighingBinConfigOutput.CreatedTime">
+            <summary>
+            创建时间
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.SystemConfig.Services.ISystemConfigService">
+            <summary>
+            系统配置服务接口
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.SystemConfig.Services.ISystemConfigService.GetAllParameters">
+            <summary>
+            获取全部系统参数
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.SystemConfig.Services.ISystemConfigService.UpdateParameter(System.Int64,System.String)">
+            <summary>
+            更新系统参数值
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.SystemConfig.Services.ISystemConfigService.GetAllBins">
+            <summary>
+            获取全部称量槽配置
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.SystemConfig.Services.ISystemConfigService.UpdateBin(Pocket.Server.Application.SystemConfig.Dtos.WeighingBinConfigInput)">
+            <summary>
+            更新称量槽配置
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.SystemConfig.Services.ISystemConfigService.SeedDefaults">
+            <summary>
+            初始化种子数据（系统参数 + 称量槽配置）
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.SystemConfig.Services.SystemConfigService">
+            <summary>
+            系统配置服务实现
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.SystemConfig.Services.SystemConfigService.GetAllParameters">
+            <summary>
+            获取全部系统参数
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.SystemConfig.Services.SystemConfigService.UpdateParameter(System.Int64,System.String)">
+            <summary>
+            更新系统参数值
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.SystemConfig.Services.SystemConfigService.GetAllBins">
+            <summary>
+            获取全部称量槽配置
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.SystemConfig.Services.SystemConfigService.UpdateBin(Pocket.Server.Application.SystemConfig.Dtos.WeighingBinConfigInput)">
+            <summary>
+            更新称量槽配置
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.SystemConfig.Services.SystemConfigService.SeedDefaults">
+            <summary>
+            初始化种子数据（系统参数 + 称量槽配置）
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.SystemConfig.SystemConfigAppService">
+            <summary>
+            系统配置 API 服务
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.SystemConfig.SystemConfigAppService.GetParameters">
+            <summary>
+            获取全部系统参数
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.SystemConfig.SystemConfigAppService.UpdateParameter(System.Int64,System.String)">
+            <summary>
+            更新系统参数值
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.SystemConfig.SystemConfigAppService.GetBins">
+            <summary>
+            获取全部称量槽配置
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.SystemConfig.SystemConfigAppService.UpdateBin(Pocket.Server.Application.SystemConfig.Dtos.WeighingBinConfigInput)">
+            <summary>
+            更新称量槽配置
             </summary>
         </member>
         <member name="T:Pocket.Server.Application.SystemAppService">
