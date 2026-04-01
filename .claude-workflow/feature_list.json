@@ -1,903 +1,454 @@
 {
-  "module": "phase1-infrastructure",
-  "source": "docs/superpowers/plans/phase1-infrastructure.md",
-  "description": "P1 基础设施 — 用户管理与认证授权",
+  "module": "phase2-master-data",
+  "source": "docs/superpowers/plans/phase2-master-data.md",
+  "description": "P2 主数据 — 物料 + 机台 + 工艺管理",
   "features": [
     {
-      "id": "FEAT-001",
+      "id": "FEAT-011",
       "plan_task": "Task 1",
       "category": "后端",
       "priority": "high",
       "test_type": "static",
-      "description": "后端基础设施 — 安装 MySQL 提供程序 + 配置连接 + JWT 设置",
+      "description": "后端实体 — Material / Equipment / ProcessNode / ProcessGroup / ProcessMapping / ProcessNodeEquipment / SystemParameter / WeighingBinConfig",
       "acceptance_criteria": [
-        "MySql.EntityFrameworkCore 包已安装",
-        "DefaultDbContext 切换为 MySQL 提供程序",
-        "appsettings.json 包含 JWTSettings 和 ConnectionStrings",
-        "appsettings.Development.json 包含开发环境连接字符串",
+        "Material 实体 + Config 已创建（Code 唯一索引，HasQueryFilter 软删除）",
+        "Equipment 实体 + Config 已创建（Code/Name 唯一索引）",
+        "ProcessNode / ProcessGroup / ProcessMapping / ProcessNodeEquipment 实体和 Config 已创建",
+        "ProcessMapping 复合主键 (ProcessGroupId, ProcessNodeId)",
+        "ProcessNodeEquipment 复合主键 (ProcessNodeId, EquipmentId)",
+        "SystemParameter / WeighingBinConfig 实体和 Config 已创建",
+        "DefaultDbContext 添加所有 DbSet",
         "dotnet build 成功"
       ],
       "implementation_steps": [
         {
           "step": 1,
-          "action": "安装 MySql.EntityFrameworkCore 包",
-          "file": "Pocket.Server.EntityFramework.Core/Pocket.Server.EntityFramework.Core.csproj",
-          "code_hint": "<PackageReference Include=\"MySql.EntityFrameworkCore\" Version=\"10.0.0\" />"
+          "action": "创建 Material 实体和配置",
+          "file": "Pocket.Server.EntityFramework.Core/Entities/Material.cs",
+          "code_hint": "public class Material : BaseEntity { Type, Code, Name, Origin, Brand, Unit, UnitPrice, Remark }"
         },
         {
           "step": 2,
-          "action": "更新 DefaultDbContext 切换为 MySQL",
-          "file": "Pocket.Server.EntityFramework.Core/DbContexts/DefaultDbContext.cs",
-          "code_hint": "[AppDbContext(\"Pocket.Server\", DbProvider.MySql)]"
+          "action": "创建 Equipment 实体和配置",
+          "file": "Pocket.Server.EntityFramework.Core/Entities/Equipment.cs",
+          "code_hint": "public class Equipment : BaseEntity { Code, Name, Remark } — Code/Name 唯一索引"
         },
         {
           "step": 3,
-          "action": "更新 appsettings.json — 添加 JWT 配置和连接字符串",
-          "file": "Pocket.Server.Web.Entry/appsettings.json",
-          "code_hint": "添加 JWTSettings 和 ConnectionStrings.Pocket.Server 节点"
+          "action": "创建 ProcessNode / ProcessGroup / ProcessMapping / ProcessNodeEquipment 实体",
+          "file": "Pocket.Server.EntityFramework.Core/Entities/ProcessNode.cs",
+          "code_hint": "ProcessNode: Sequence, Code, Name, Remark, Nav: ProcessMappings, NodeEquipments; ProcessGroup: Code, Name, Nav: ProcessMappings; ProcessMapping: 复合键(ProcessGroupId, ProcessNodeId), SortOrder; ProcessNodeEquipment: 复合键(ProcessNodeId, EquipmentId)"
         },
         {
           "step": 4,
-          "action": "更新 appsettings.Development.json — 修正连接字符串名称",
-          "file": "Pocket.Server.Web.Entry/appsettings.Development.json",
-          "code_hint": "ConnectionStrings.Pocket.Server 替换旧的 Gentle 连接串"
+          "action": "创建 SystemParameter / WeighingBinConfig 实体和配置",
+          "file": "Pocket.Server.EntityFramework.Core/Entities/SystemParameter.cs",
+          "code_hint": "SystemParameter: Key, Value, Description; WeighingBinConfig: BinNumber, Name"
         },
         {
           "step": 5,
+          "action": "更新 DefaultDbContext 添加所有 DbSet",
+          "file": "Pocket.Server.EntityFramework.Core/DbContexts/DefaultDbContext.cs",
+          "code_hint": "添加 Materials, Equipments, ProcessNodes, ProcessGroups, ProcessMappings, ProcessNodeEquipments, SystemParameters, WeighingBinConfigs"
+        },
+        {
+          "step": 6,
           "action": "验证编译",
           "file": "",
           "code_hint": "cd Pocket.Server && dotnet build",
           "verify_command": "cd Pocket.Server && dotnet build"
         }
       ],
-      "test_file": "tests/static/feat-001-mysql-config.spec.ts",
-      "status": "passed",
+      "test_file": "tests/static/feat-011-master-data-entities.spec.ts",
+      "status": "pending",
       "verification": {
-        "api_routes_checked": true,
-        "e2e_tests_created": true,
-        "e2e_tests_passed": true,
-        "verified_at": "2026-04-01T10:30:00Z"
-      },
-      "review": {
-        "last_review_at": "2026-04-01T10:00:00Z",
-        "reviewer": "superpowers:code-reviewer",
-        "status": "passed",
-        "issues": {
-          "critical": 1,
-          "important": 2,
-          "minor": 3
-        },
-        "fixed": {
-          "critical": 1,
-          "important": 2
-        },
-        "minor_issues": [
-          "S1: 验证 Allow User Variables 参数是否被 Oracle MySQL EF 提供程序支持",
-          "S2: 验证 Furion JWT 字段名（ExpiredTime/ClockSkew）与 Furion v4.9.8.27 是否匹配",
-          "S3: 文档化 ConnectionStrings 键名与 AppDbContext 特性的约定耦合"
-        ]
-      },
-      "completed_at": "2026-04-01T10:30:00Z"
+        "api_routes_checked": false,
+        "e2e_tests_created": false,
+        "e2e_tests_passed": false
+      }
     },
     {
-      "id": "FEAT-002",
+      "id": "FEAT-012",
       "plan_task": "Task 2",
       "category": "后端",
       "priority": "high",
-      "test_type": "static",
-      "description": "后端实体 — BaseEntity + User/Role/Permission/RolePermission + EF Core 配置",
-      "acceptance_criteria": [
-        "BaseEntity 审计基类已创建，继承 Entity<long>",
-        "User/Role/Permission/RolePermission 实体已创建",
-        "EF Core Fluent API 配置（UserConfig/RoleConfig/PermissionConfig/RolePermissionConfig）已创建",
-        "DefaultDbContext 注册 RolePermission 并 ApplyConfigurations",
-        "dotnet build 成功"
-      ],
-      "implementation_steps": [
-        {
-          "step": 1,
-          "action": "创建 BaseEntity 审计基类",
-          "file": "Pocket.Server.Core/Entities/BaseEntity.cs",
-          "code_hint": "public abstract class BaseEntity : Entity<long> { public long? CreatedBy { get; set; } ... }"
-        },
-        {
-          "step": 2,
-          "action": "创建 User 实体",
-          "file": "Pocket.Server.EntityFramework.Core/Entities/User.cs",
-          "code_hint": "public class User : BaseEntity { Username, Password, RealName, Phone, Department, RoleId, Status, Navigation: Role }"
-        },
-        {
-          "step": 3,
-          "action": "创建 Role 实体",
-          "file": "Pocket.Server.EntityFramework.Core/Entities/Role.cs",
-          "code_hint": "public class Role : BaseEntity { Name, Code, Description, Navigation: RolePermissions }"
-        },
-        {
-          "step": 4,
-          "action": "创建 Permission 实体",
-          "file": "Pocket.Server.EntityFramework.Core/Entities/Permission.cs",
-          "code_hint": "public class Permission : BaseEntity { ParentId, Name, Code, Type, Path, Icon, Sort, Navigation: Parent, Children }"
-        },
-        {
-          "step": 5,
-          "action": "创建 RolePermission 多对多实体",
-          "file": "Pocket.Server.EntityFramework.Core/Entities/RolePermission.cs",
-          "code_hint": "public class RolePermission { RoleId, PermissionId, Navigation: Role, Permission } — 复合键"
-        },
-        {
-          "step": 6,
-          "action": "创建 EF Core Fluent API 配置",
-          "file": "Pocket.Server.EntityFramework.Core/Configs/UserConfig.cs",
-          "code_hint": "HasIndex(Username).IsUnique(), HasOne(Role).WithMany().HasForeignKey(RoleId), HasQueryFilter"
-        },
-        {
-          "step": 7,
-          "action": "更新 DefaultDbContext — 注册复合键实体 + ApplyConfigurations",
-          "file": "Pocket.Server.EntityFramework.Core/DbContexts/DefaultDbContext.cs",
-          "code_hint": "DbSet<RolePermission> + modelBuilder.ApplyConfigurationsFromAssembly()"
-        },
-        {
-          "step": 8,
-          "action": "验证编译",
-          "file": "",
-          "code_hint": "cd Pocket.Server && dotnet build",
-          "verify_command": "cd Pocket.Server && dotnet build"
-        }
-      ],
-      "test_file": "tests/static/feat-002-entities.spec.ts",
-      "status": "passed",
-      "verification": {
-        "api_routes_checked": false,
-        "e2e_tests_created": true,
-        "e2e_tests_passed": true,
-        "verified_at": "2026-04-01T14:00:00Z"
-      },
-      "review": {
-        "last_review_at": "2026-04-01T13:00:00Z",
-        "reviewer": "superpowers:code-reviewer",
-        "status": "passed",
-        "issues": {
-          "critical": 0,
-          "important": 3,
-          "minor": 3
-        },
-        "fixed": {
-          "critical": 0,
-          "important": 0
-        },
-        "important_issues": [
-          "I-1: RolePermission 外键关系配置分散在 RolePermissionConfig 和 RoleConfig 中，建议统一到一处",
-          "I-2: 实体字符串属性未标注可空引用类型（需确认项目 NRT 设置）",
-          "I-3: User.Status 使用魔法数字，建议后续引入枚举或常量"
-        ],
-        "minor_issues": [
-          "S-1: RolePermission 联结表未继承 BaseEntity，如需审计追踪需后续扩展",
-          "S-2: 集合导航属性建议初始化为 = [] 防止 null 引用",
-          "S-3: plan 中 HasQueryFilter 未实现，属于有益遗漏，后续服务层按需添加"
-        ]
-      },
-      "completed_at": "2026-04-01T14:00:00Z"
-    },
-    {
-      "id": "FEAT-003",
-      "plan_task": "Task 3",
-      "category": "后端",
-      "priority": "high",
-      "test_type": "static",
-      "description": "后端 DTO — 认证和用户管理数据传输对象",
-      "acceptance_criteria": [
-        "Auth DTOs: LoginInput, LoginOutput 已创建",
-        "User DTOs: UserInput, UserOutput, UserQueryInput 已创建",
-        "Role DTOs: RoleInput, RoleOutput 已创建",
-        "Permission DTOs: PermissionOutput 已创建",
-        "dotnet build 成功"
-      ],
-      "implementation_steps": [
-        {
-          "step": 1,
-          "action": "创建 Auth DTOs",
-          "file": "Pocket.Server.Application/Auth/Dtos/LoginInput.cs",
-          "code_hint": "LoginInput: Username, Password; LoginOutput: Token, UserId, Username, RealName, Department, RoleCode"
-        },
-        {
-          "step": 2,
-          "action": "创建 User DTOs",
-          "file": "Pocket.Server.Application/User/Dtos/UserInput.cs",
-          "code_hint": "UserInput, UserOutput (含 RoleName), UserQueryInput (含分页参数)"
-        },
-        {
-          "step": 3,
-          "action": "创建 Role DTOs",
-          "file": "Pocket.Server.Application/Role/Dtos/RoleInput.cs",
-          "code_hint": "RoleInput: Name, Code, Description, PermissionIds; RoleOutput"
-        },
-        {
-          "step": 4,
-          "action": "创建 Permission DTO",
-          "file": "Pocket.Server.Application/Permission/Dtos/PermissionOutput.cs",
-          "code_hint": "PermissionOutput: 含 Children 树形结构"
-        },
-        {
-          "step": 5,
-          "action": "验证编译",
-          "file": "",
-          "code_hint": "cd Pocket.Server && dotnet build",
-          "verify_command": "cd Pocket.Server && dotnet build"
-        }
-      ],
-      "test_file": "tests/static/feat-003-dtos.spec.ts",
-      "status": "passed",
-      "verification": {
-        "api_routes_checked": false,
-        "e2e_tests_created": true,
-        "e2e_tests_passed": true,
-        "verified_at": "2026-04-01T16:00:00Z"
-      },
-      "review": {
-        "last_review_at": "2026-04-01T15:00:00Z",
-        "reviewer": "superpowers:code-reviewer",
-        "status": "passed",
-        "issues": {
-          "critical": 0,
-          "important": 3,
-          "minor": 4
-        },
-        "fixed": {
-          "critical": 0,
-          "important": 0
-        },
-        "important_issues": [
-          "I-1: DTO 字符串属性缺少可空引用类型注解（与 FEAT-002 I-2 同源，项目未启用 NRT）",
-          "I-2: LoginInput 缺少数据验证注解 [Required]/[MaxLength]，需在 FEAT-004 AuthService 中补全",
-          "I-3: UserQueryInput.PageSize 无上限约束，服务层需强制 cap"
-        ],
-        "minor_issues": [
-          "S-1: DTO 类建议添加 sealed 关键字",
-          "S-2: Status/Type 使用魔法数字，与实体层一致但建议后续引入枚举",
-          "S-3: RoleOutput 后续可考虑添加 PermissionIds 字段以支持前端编辑",
-          "S-4: List<long> 依赖 ImplicitUsings，当前可行"
-        ]
-      },
-      "completed_at": "2026-04-01T16:00:00Z"
-    },
-    {
-      "id": "FEAT-004",
-      "plan_task": "Task 4",
-      "category": "后端",
-      "priority": "high",
       "test_type": "api_runtime",
-      "status": "passed",
-      "description": "后端服务 — AuthService（登录 + JWT 签发）+ JwtHandler 实现",
+      "description": "后端服务 — MaterialService / EquipmentService CRUD + AppService",
       "acceptance_criteria": [
-        "IAuthService 接口 + AuthService 实现已创建",
-        "AuthAppService (IDynamicApiController) 已创建",
-        "JwtHandler 实现真正的 Token 校验",
-        "BCrypt.Net-Next 包已安装",
-        "登录 API 返回 JWT Token",
-        "dotnet build 成功"
-      ],
-      "implementation_steps": [
-        {
-          "step": 1,
-          "action": "安装 BCrypt.Net-Next 包",
-          "file": "Pocket.Server.Core/Pocket.Server.Core.csproj",
-          "code_hint": "<PackageReference Include=\"BCrypt.Net-Next\" Version=\"4.0.3\" />",
-          "verify_command": "cd Pocket.Server && dotnet build"
-        },
-        {
-          "step": 2,
-          "action": "创建 IAuthService 接口",
-          "file": "Pocket.Server.Application/Auth/Services/IAuthService.cs",
-          "code_hint": "Login(LoginInput) -> LoginOutput; GetCurrentUser(long userId) -> LoginOutput"
-        },
-        {
-          "step": 3,
-          "action": "创建 AuthService 实现",
-          "file": "Pocket.Server.Application/Auth/Services/AuthService.cs",
-          "code_hint": "ITransient, 注入 IRepository<User>, BCrypt.Verify + JWTEncryption.Encrypt"
-        },
-        {
-          "step": 4,
-          "action": "创建 AuthAppService",
-          "file": "Pocket.Server.Application/Auth/AuthAppService.cs",
-          "code_hint": "IDynamicApiController, Login(LoginInput), GetCurrentUser()"
-        },
-        {
-          "step": 5,
-          "action": "更新 JwtHandler 实现 Token 校验",
-          "file": "Pocket.Server.Web.Core/Handlers/JwtHandler.cs",
-          "code_hint": "PipelineAsync: 检查 UserManager.UserId 非空且 > 0"
-        },
-        {
-          "step": 6,
-          "action": "验证编译",
-          "file": "",
-          "code_hint": "cd Pocket.Server && dotnet build",
-          "verify_command": "cd Pocket.Server && dotnet build"
-        }
-      ],
-      "test_file": "tests/api-runtime/feat-004-auth-service.spec.ts",
-      "review": {
-        "last_review_at": "2026-04-01T17:00:00Z",
-        "reviewer": "superpowers:code-reviewer",
-        "status": "passed",
-        "issues": {
-          "critical": 0,
-          "important": 4,
-          "minor": 5
-        },
-        "fixed": {
-          "critical": 0,
-          "important": 4
-        },
-        "important_issues": [
-          "I-1: 登录时序攻击漏洞已修复（用户不存在时仍调用BCrypt）",
-          "I-2: LoginInput 已添加 [Required]/[MaxLength] 验证注解",
-          "I-3: GetCurrentUser 已添加用户禁用状态检查",
-          "I-4: AuthService 已从 ITransient 改为 IScoped"
-        ],
-        "minor_issues": [
-          "S-1: GetCurrentUser 返回的 LoginOutput.Token 为 null，建议后续拆分 DTO",
-          "S-2: JwtHandler.cs 存在未使用的 using 语句（System.Linq, System.Security.Claims 等）",
-          "S-3: JWT claim 键 'UserId' 在3个文件中重复，建议提取为常量",
-          "S-4: 测试文件假设 camelCase JSON，需确认 Furion 序列化配置",
-          "S-5: AuthService 命名空间与目录结构不完全一致"
-        ]
-      },
-      "verification": {
-        "api_routes_checked": true,
-        "e2e_tests_created": true,
-        "e2e_tests_passed": true,
-        "verified_at": "2026-04-01T14:25:00Z",
-        "api_routes": {
-          "base": "/api/auth",
-          "endpoints": ["login", "current-user"]
-        }
-      },
-      "completed_at": "2026-04-01T14:25:00Z"
-    },
-    {
-      "id": "FEAT-005",
-      "plan_task": "Task 5",
-      "category": "后端",
-      "priority": "high",
-      "test_type": "api_runtime",
-      "description": "后端服务 — UserService/RoleService/PermissionService CRUD + PageOutput",
-      "acceptance_criteria": [
-        "PageOutput<T> 通用分页类已创建",
-        "IUserService + UserService CRUD 已创建",
-        "IRoleService + RoleService CRUD + 权限分配已创建",
-        "IPermissionService + PermissionService 树形 + 用户权限已创建",
-        "UserAppService/RoleAppService/PermissionAppService 已创建",
+        "Material DTOs（Input/Output/QueryInput）已创建",
+        "IMaterialService + MaterialService CRUD 已创建（分页+搜索+Code唯一校验+软删除）",
+        "MaterialAppService（IDynamicApiController）已创建",
+        "Equipment DTOs + Service + AppService 已创建（同 Material 模式）",
         "所有 API 路由正确注册",
         "dotnet build 成功"
       ],
       "implementation_steps": [
         {
           "step": 1,
-          "action": "创建 PageOutput<T> 通用分页类",
-          "file": "Pocket.Server.Core/Models/PageOutput.cs",
-          "code_hint": "PageNumber, PageSize, TotalItemCount, TotalPageCount, Items"
+          "action": "创建 Material DTOs",
+          "file": "Pocket.Server.Application/Material/Dtos/MaterialInput.cs",
+          "code_hint": "MaterialInput: Type, Code, Name, Origin, Brand, Unit, UnitPrice, Remark; MaterialOutput: 含 Id + CreatedTime; MaterialQueryInput: PageNumber, PageSize, Keyword, Type"
         },
         {
           "step": 2,
-          "action": "创建 IUserService + UserService",
-          "file": "Pocket.Server.Application/User/Services/IUserService.cs",
-          "code_hint": "GetList(UserQueryInput), GetById, Create, Update, Delete, ResetPassword; UserService: ITransient"
+          "action": "创建 IMaterialService + MaterialService",
+          "file": "Pocket.Server.Application/Material/Services/IMaterialService.cs",
+          "code_hint": "GetList(query)→PageOutput, GetById(id), GetAll(), Create(input), Update(id, input), Delete(id); Service: IScoped, Code唯一校验, 软删除"
         },
         {
           "step": 3,
-          "action": "创建 UserAppService",
-          "file": "Pocket.Server.Application/User/UserAppService.cs",
-          "code_hint": "IDynamicApiController, GetList, GetById, Post, Put, Delete, PutResetPassword"
+          "action": "创建 MaterialAppService",
+          "file": "Pocket.Server.Application/Material/MaterialAppService.cs",
+          "code_hint": "IDynamicApiController: GetList, GetById, GetAll, Post, Put, Delete"
         },
         {
           "step": 4,
-          "action": "创建 IRoleService + RoleService + RoleAppService",
-          "file": "Pocket.Server.Application/Role/Services/IRoleService.cs",
-          "code_hint": "CRUD + SetPermissions + GetAll; RoleAppService 含 Permissions 和 All 端点"
+          "action": "创建 Equipment DTOs + IEquipmentService + EquipmentService + EquipmentAppService",
+          "file": "Pocket.Server.Application/Equipment/Dtos/EquipmentInput.cs",
+          "code_hint": "同 Material 模式，字段: Code, Name, Remark"
         },
         {
           "step": 5,
-          "action": "创建 IPermissionService + PermissionService + PermissionAppService",
-          "file": "Pocket.Server.Application/Permission/Services/IPermissionService.cs",
-          "code_hint": "GetTree(), GetCodesByUserId(userId); PermissionAppService: Tree, UserCodes"
-        },
-        {
-          "step": 6,
           "action": "验证编译",
           "file": "",
           "code_hint": "cd Pocket.Server && dotnet build",
           "verify_command": "cd Pocket.Server && dotnet build"
         }
       ],
-      "test_file": "tests/api-runtime/feat-005-crud-services.spec.ts",
-      "status": "passed",
+      "test_file": "tests/api-runtime/feat-012-material-equipment-services.spec.ts",
+      "status": "pending",
       "verification": {
-        "api_routes_checked": true,
-        "e2e_tests_created": true,
-        "e2e_tests_passed": true,
-        "required_tests": [
-          "user_list_pagination", "user_search", "user_create_query_delete", "user_edit",
-          "user_reset_password", "user_duplicate_error", "user_unauthorized",
-          "role_list_pagination", "role_create_query_delete", "role_edit",
-          "role_get_all", "role_set_permissions",
-          "permission_tree", "permission_user_codes", "permission_unauthorized"
-        ],
-        "required_tests_passed": true,
-        "verified_at": "2026-04-01T15:33:00Z",
+        "api_routes_checked": false,
+        "e2e_tests_created": false,
+        "e2e_tests_passed": false,
         "api_routes": {
           "base": "/api",
           "endpoints": [
-            "user/list", "user/by-id", "user/post", "user/put", "user/delete", "user/reset-password",
-            "role/list", "role/by-id", "role/post", "role/put", "role/delete", "role/permissions", "role/all",
-            "permission/tree", "permission/user-codes"
+            "material/list", "material/by-id", "material/all", "material/post", "material/put", "material/delete",
+            "equipment/list", "equipment/by-id", "equipment/all", "equipment/post", "equipment/put", "equipment/delete"
           ]
         }
-      },
-      "completed_at": "2026-04-01T15:33:00Z",
-      "review": {
-        "last_review_at": "2026-04-01T18:00:00Z",
-        "reviewer": "superpowers:code-reviewer",
-        "status": "passed",
-        "issues": {
-          "critical": 3,
-          "important": 7,
-          "minor": 8
-        },
-        "fixed": {
-          "critical": 3,
-          "important": 6,
-          "minor": 8
-        },
-        "important_issues": [
-          "C-1: UserService.Create 添加 Username/Password 非空验证",
-          "C-2: ResetPassword 改用 ResetPasswordInput DTO 从 body 传参（安全修复）",
-          "C-3: ResetPassword 添加 newPassword 非空验证",
-          "I-1: RoleService.Create 添加事务包裹",
-          "I-2: RoleService.Delete 添加事务包裹",
-          "I-3: GetCodesByUserId 优化为 JOIN 单查询",
-          "I-4: BuildTree 添加深度保护 + 循环引用检测",
-          "I-5: Create/SetPermissions 验证 PermissionIds 存在性",
-          "I-6: 移除 UserAppService 未使用的 IHttpContextAccessor",
-          "I-7: RBAC 为已知功能不足，后续补充"
-        ],
-        "minor_issues": [
-          "S-1: 移除 .Where(u => true)，改为延迟 Include",
-          "S-2: PageNumber/PageSize 添加边界校验 Math.Max/Clamp",
-          "S-3: TotalPageCount 计算提取到 PageOutput.Create 工厂方法",
-          "S-4: PageSize 添加下限 Clamp(1, 100)",
-          "S-5: RoleService.GetList 保留裸 int 参数（后续可扩展）",
-          "S-6: 移除 PostPermissions 冗余 [FromBody]",
-          "S-7: PostPermissions roleId 查询参数为合理 REST 模式",
-          "S-8: BuildTree 优化为 O(n) ToLookup 实现"
-        ]
       }
     },
     {
-      "id": "FEAT-006",
-      "plan_task": "Task 6",
+      "id": "FEAT-013",
+      "plan_task": "Task 3",
       "category": "后端",
       "priority": "high",
       "test_type": "api_runtime",
-      "description": "后端种子数据 — SeedDataService（Permission/Role/AdminUser + 硬编码 ID）",
+      "description": "后端服务 — ProcessService + SystemConfigService + AppService",
       "acceptance_criteria": [
-        "SeedDataService 已创建（ITransient）",
-        "权限种子数据包含系统管理/主数据/销售/生产/质量成本模块",
-        "角色种子数据包含 7 个角色（管理员/业务员/合同审核/化验室/生产车间/技术审核/总经理）",
-        "Admin 用户种子数据（admin/admin123）已创建",
-        "Startup.cs 中触发种子数据初始化",
+        "Process DTOs（NodeOutput/GroupOutput/NodeInGroup/GroupInput/NodeMappingInput）已创建",
+        "IProcessService + ProcessService 已创建（节点 CRUD + 路线 CRUD + Mapping 维护）",
+        "ProcessNodeAppService + ProcessGroupAppService 已创建",
+        "SystemConfig DTOs + ISystemConfigService + SystemConfigService 已创建",
+        "SystemConfigAppService 已创建",
         "dotnet build 成功"
       ],
       "implementation_steps": [
         {
           "step": 1,
-          "action": "创建 SeedDataService（硬编码 ID 种子数据）",
-          "file": "Pocket.Server.Application/Seed/SeedDataService.cs",
-          "code_hint": "ITransient, 注入4个Repository, Seed()按序执行 SeedPermissions→SeedRoles→SeedAdminUser"
+          "action": "创建 Process DTOs",
+          "file": "Pocket.Server.Application/Process/Dtos/ProcessNodeOutput.cs",
+          "code_hint": "ProcessNodeOutput: Id, Sequence, Code, Name, Remark, EquipmentIds; ProcessGroupOutput: Id, Code, Name, Remark, Nodes[]; ProcessNodeInGroup: NodeId, NodeName, SortOrder; ProcessGroupInput: Code, Name, Remark, NodeMappings[]; ProcessNodeInput: Sequence, Code, Name, Remark, EquipmentIds[]"
         },
         {
           "step": 2,
-          "action": "在 Startup.cs Configure 方法中触发种子数据",
-          "file": "Pocket.Server.Web.Core/Startup.cs",
-          "code_hint": "using var scope = app.ApplicationServices.CreateScope(); var seedService = scope.ServiceProvider.GetRequiredService<SeedDataService>(); seedService.Seed();"
+          "action": "创建 IProcessService + ProcessService",
+          "file": "Pocket.Server.Application/Process/Services/IProcessService.cs",
+          "code_hint": "节点: GetNodeList, GetNodeAll, CreateNode, UpdateNode, DeleteNode; 路线: GetGroupList, GetGroupById, CreateGroup, UpdateGroup, DeleteGroup; 创建/编辑路线时同步维护 ProcessMapping 和 ProcessNodeEquipment"
         },
         {
           "step": 3,
+          "action": "创建 ProcessNodeAppService + ProcessGroupAppService",
+          "file": "Pocket.Server.Application/Process/ProcessNodeAppService.cs",
+          "code_hint": "ProcessNodeAppService → /api/process-node/; ProcessGroupAppService → /api/process-group/"
+        },
+        {
+          "step": 4,
+          "action": "创建 SystemConfig DTOs + ISystemConfigService + SystemConfigService + SystemConfigAppService",
+          "file": "Pocket.Server.Application/SystemConfig/Dtos/SystemParameterOutput.cs",
+          "code_hint": "SystemParameterOutput, WeighingBinConfigOutput, WeighingBinConfigInput; ISystemConfigService: GetAllParameters, UpdateParameter, GetAllBins, UpdateBin, SeedDefaults"
+        },
+        {
+          "step": 5,
           "action": "验证编译",
           "file": "",
           "code_hint": "cd Pocket.Server && dotnet build",
           "verify_command": "cd Pocket.Server && dotnet build"
         }
       ],
-      "test_file": "tests/api-runtime/feat-006-seed-data.spec.ts",
-      "status": "passed",
+      "test_file": "tests/api-runtime/feat-013-process-systemconfig-services.spec.ts",
+      "status": "pending",
       "verification": {
-        "api_routes_checked": true,
-        "e2e_tests_created": true,
-        "e2e_tests_passed": true,
-        "verified_at": "2026-04-01T08:20:00Z",
+        "api_routes_checked": false,
+        "e2e_tests_created": false,
+        "e2e_tests_passed": false,
         "api_routes": {
           "base": "/api",
-          "endpoints": ["auth/login", "permission/tree", "role/list", "role/permissions", "user/list"]
+          "endpoints": [
+            "process-node/list", "process-node/by-id", "process-node/all", "process-node/post", "process-node/put", "process-node/delete",
+            "process-group/list", "process-group/by-id", "process-group/post", "process-group/put", "process-group/delete",
+            "system-config/parameters", "system-config/update-parameter", "system-config/bins", "system-config/update-bin"
+          ]
         }
-      },
-      "review": {
-        "last_review_at": "2026-04-01T19:00:00Z",
-        "reviewer": "superpowers:code-reviewer",
-        "status": "passed",
-        "issues": {
-          "critical": 0,
-          "important": 2,
-          "minor": 4
-        },
-        "fixed": {
-          "critical": 0,
-          "important": 2,
-          "minor": 4
-        },
-        "important_issues": [
-          "I-1: SeedRoles 添加事务包裹（RolePermission 插入与 Role 保持原子性）",
-          "I-2: 硬编码 magic number 25 提取为 TotalPermissionCount 常量"
-        ],
-        "minor_issues": [
-          "S-1: Permission.cs XML doc Type 注释仍为 1=菜单/2=按钮，seed data 使用三级体系",
-          "S-2: Seed() 无 try/catch 或日志记录",
-          "S-3: EnsureDeleted/EnsureCreated 未做 env.IsDevelopment() 检查",
-          "S-4: 测试文件 request 参数使用 any 类型"
-        ]
-      },
-      "completed_at": "2026-04-01T08:20:00Z"
+      }
     },
     {
-      "id": "FEAT-007",
-      "plan_task": "Task 7",
+      "id": "FEAT-014",
+      "plan_task": "Task 4",
       "category": "后端",
       "priority": "high",
       "test_type": "api_runtime",
-      "description": "后端数据库迁移 + Swagger 验证",
+      "description": "后端数据库迁移 + 种子数据（系统参数 + 称量槽配置）",
       "acceptance_criteria": [
-        "EF Core 初始迁移已生成",
-        "迁移文件包含正确的表和索引定义",
+        "SeedDataService 追加系统参数和称量槽配置种子数据",
+        "EF Core 迁移已生成并包含新表",
         "迁移已应用到 MySQL 数据库",
-        "后端启动成功，Swagger 页面可访问",
-        "Swagger 中显示所有 API 端点（auth/user/role/permission）"
+        "后端启动成功，Swagger 显示所有主数据 API 端点"
       ],
       "implementation_steps": [
         {
           "step": 1,
-          "action": "创建初始数据库迁移",
-          "file": "",
-          "code_hint": "dotnet ef migrations add InitAuth --project Pocket.Server.Database.Migrations --startup-project Pocket.Server.Web.Entry",
-          "verify_command": "cd Pocket.Server && dotnet ef migrations add InitAuth --project Pocket.Server.Database.Migrations --startup-project Pocket.Server.Web.Entry"
+          "action": "在 SeedDataService 中追加系统参数和称量槽配置种子数据",
+          "file": "Pocket.Server.Application/Seed/SeedDataService.cs",
+          "code_hint": "SeedSystemConfig: MaxWeighingCapacity='50', 6个 WeighingBinConfig(槽号1-6, 名称'助剂1'~'助剂6')"
         },
         {
           "step": 2,
-          "action": "检查迁移文件确认表和索引",
-          "file": "Pocket.Server.Database.Migrations/Migrations/",
-          "code_hint": "确认 User/Role/Permission/RolePermission 表和索引正确"
+          "action": "创建迁移",
+          "file": "",
+          "code_hint": "dotnet ef migrations add MasterData --project Pocket.Server.Database.Migrations --startup-project Pocket.Server.Web.Entry",
+          "verify_command": "cd Pocket.Server && dotnet ef migrations add MasterData --project Pocket.Server.Database.Migrations --startup-project Pocket.Server.Web.Entry"
         },
         {
           "step": 3,
           "action": "应用迁移到数据库",
           "file": "",
-          "code_hint": "dotnet ef database update --project Pocket.Server.Database.Migrations --startup-project Pocket.Server.Web.Entry"
+          "code_hint": "dotnet ef database update --project Pocket.Server.Database.Migrations --startup-project Pocket.Server.Web.Entry",
+          "verify_command": "cd Pocket.Server && dotnet ef database update --project Pocket.Server.Database.Migrations --startup-project Pocket.Server.Web.Entry"
         },
         {
           "step": 4,
           "action": "启动后端验证 Swagger",
           "file": "",
-          "code_hint": "dotnet run --project Pocket.Server.Web.Entry，访问 /api 确认所有端点"
+          "code_hint": "dotnet run --project Pocket.Server.Web.Entry，访问 /api 确认所有主数据端点"
         }
       ],
-      "test_file": "tests/api-runtime/feat-007-db-migration.spec.ts",
-      "status": "passed",
+      "test_file": "tests/api-runtime/feat-014-master-data-migration.spec.ts",
+      "status": "pending",
       "verification": {
-        "api_routes_checked": true,
-        "e2e_tests_created": true,
-        "e2e_tests_passed": true,
-        "verified_at": "2026-04-01T09:25:00Z",
+        "api_routes_checked": false,
+        "e2e_tests_created": false,
+        "e2e_tests_passed": false,
         "api_routes": {
           "base": "/api",
           "swagger_ui": "/api/index.html",
-          "swagger_spec": "/swagger/Default/swagger.json",
           "endpoints": [
-            "auth/login", "auth/current-user",
-            "user/list", "user/by-id", "user/post", "user/put", "user/delete", "user/reset-password",
-            "role/list", "role/by-id", "role/all", "role/post", "role/put", "role/delete", "role/permissions",
-            "permission/tree", "permission/user-codes"
+            "material/list", "material/by-id", "material/all", "material/post", "material/put", "material/delete",
+            "equipment/list", "equipment/by-id", "equipment/all", "equipment/post", "equipment/put", "equipment/delete",
+            "process-node/list", "process-node/by-id", "process-node/all", "process-node/post", "process-node/put", "process-node/delete",
+            "process-group/list", "process-group/by-id", "process-group/post", "process-group/put", "process-group/delete",
+            "system-config/parameters", "system-config/update-parameter", "system-config/bins", "system-config/update-bin"
           ]
         }
-      },
-      "completed_at": "2026-04-01T09:25:00Z",
-      "review": {
-        "last_review_at": "2026-04-01T20:00:00Z",
-        "reviewer": "superpowers:code-reviewer",
-        "status": "passed",
-        "issues": {
-          "critical": 1,
-          "important": 5,
-          "minor": 5
-        },
-        "fixed": {
-          "critical": 1,
-          "important": 0
-        },
-        "important_issues": [
-          "I-1: SeedDataService 通过 CreateScope 解析，需验证 Furion 容器兼容性",
-          "I-2: Swagger URL 需验证 Furion 默认路由前缀（运行时测试验证）",
-          "I-3: Down() 方法删除顺序依赖 MySQL DROP TABLE 行为",
-          "I-4: SeedDataService 每次启动都执行查询，后续考虑添加环境检查",
-          "I-5: Down() 删除顺序对其他数据库提供商可能有问题"
-        ],
-        "minor_issues": [
-          "S-1: csproj LangVersion=preview 建议固定为 latest",
-          "S-2: Swagger 文档标题/元数据仍为 Furion 默认值",
-          "S-3: DateTimeOffset 映射 MySQL datetime 不存储时区",
-          "S-4: 测试中硬编码凭据建议改为环境变量",
-          "S-5: UseHttpsRedirection 可能在开发/测试环境导致重定向问题"
-        ]
       }
     },
     {
-      "id": "FEAT-008",
-      "plan_task": "Task 8",
+      "id": "FEAT-015",
+      "plan_task": "Task 5",
       "category": "前端",
       "priority": "high",
       "test_type": "e2e",
-      "description": "前端 — 认证 API + Store 对接真实后端 + 登录页面对接",
+      "description": "前端 — 物料管理 + 机台管理页面 + API + 路由",
       "acceptance_criteria": [
-        "authModel.ts 类型定义已创建",
-        "auth.ts API（login, getCurrentUser）已创建",
-        "user store 对接真实登录 API（替换 mock）",
-        "permission store 对接真实权限 API",
-        "request 拦截器正确附加 Bearer Token",
-        "登录页面调用真实 API 并处理错误",
-        "admin/admin123 能成功登录并跳转首页"
-      ],
-      "implementation_steps": [
-        {
-          "step": 1,
-          "action": "创建 authModel.ts 类型定义",
-          "file": "Pocket.Vue/src/api/model/authModel.ts",
-          "code_hint": "LoginData: username, password; LoginRes: token, userId, username, realName, department, roleCode"
-        },
-        {
-          "step": 2,
-          "action": "创建 auth.ts API",
-          "file": "Pocket.Vue/src/api/auth.ts",
-          "code_hint": "login(data) POST /auth/login; getCurrentUser() GET /auth/get-current-user"
-        },
-        {
-          "step": 3,
-          "action": "修改 user store — 对接真实登录",
-          "file": "Pocket.Vue/src/store/modules/user.ts",
-          "code_hint": "替换 mock 为真实 API 调用，localStorage 存储 token"
-        },
-        {
-          "step": 4,
-          "action": "修改 permission store — 对接真实权限 API",
-          "file": "Pocket.Vue/src/store/modules/permission.ts",
-          "code_hint": "buildAsyncRoutes 转换后端 Permission 树为 Vue Router 路由"
-        },
-        {
-          "step": 5,
-          "action": "检查 request 工具的 token 附加方式",
-          "file": "Pocket.Vue/src/utils/request/index.ts",
-          "code_hint": "确认 Authorization: Bearer token header 正确"
-        },
-        {
-          "step": 6,
-          "action": "修改登录页面对接真实 API",
-          "file": "Pocket.Vue/src/pages/login/components/Login.vue",
-          "code_hint": "调用 userStore.login({ username, password })，处理错误提示"
-        }
-      ],
-      "test_file": "tests/e2e/feat-008-frontend-auth.spec.ts",
-      "status": "passed",
-      "verification": {
-        "api_routes_checked": true,
-        "e2e_tests_created": true,
-        "e2e_tests_passed": true,
-        "required_tests": ["login_success", "login_failure", "token_persist", "redirect_to_login"],
-        "verified_at": "2026-04-01T12:00:00Z"
-      }
-    },
-    {
-      "id": "FEAT-009",
-      "plan_task": "Task 9",
-      "category": "前端",
-      "priority": "high",
-      "test_type": "e2e",
-      "description": "前端 — 用户管理 + 角色管理页面 + API 层 + 路由",
-      "acceptance_criteria": [
-        "userModel.ts / roleModel.ts / pageModel.ts 类型已创建",
-        "user.ts / role.ts API 已创建",
-        "用户管理页面（列表 + 新增/编辑弹窗 + 搜索 + 重置密码）已创建",
-        "角色管理页面（列表 + 新增/编辑弹窗 + 权限树选择）已创建",
-        "系统管理路由模块已注册",
+        "materialModel.ts / equipmentModel.ts 类型已创建",
+        "material.ts / equipment.ts API 已创建",
+        "物料管理页面（列表 + 类型筛选 + 搜索 + 新增/编辑弹窗）已创建",
+        "机台管理页面（列表 + 搜索 + 新增/编辑弹窗）已创建",
+        "主数据路由模块 master.ts 已注册",
+        "侧边栏出现主数据菜单",
         "CRUD 操作正常"
       ],
       "implementation_steps": [
         {
           "step": 1,
-          "action": "创建 pageModel.ts 通用分页类型",
-          "file": "Pocket.Vue/src/api/model/pageModel.ts",
-          "code_hint": "PageInfo<T>: pageNumber, pageSize, totalItemCount, totalPageCount, items"
+          "action": "创建 Material API 类型 + API 文件",
+          "file": "Pocket.Vue/src/api/model/materialModel.ts",
+          "code_hint": "MaterialInfo, MaterialQuery, MaterialForm; API: getList, getById, getAll, create, update, remove"
         },
         {
           "step": 2,
-          "action": "创建 userModel.ts + user.ts API",
-          "file": "Pocket.Vue/src/api/model/userModel.ts",
-          "code_hint": "UserInfo, UserQuery, UserForm; API: getUserList, createUser, updateUser, deleteUser, resetPassword"
+          "action": "创建 Equipment API 类型 + API 文件",
+          "file": "Pocket.Vue/src/api/model/equipmentModel.ts",
+          "code_hint": "EquipmentInfo, EquipmentQuery, EquipmentForm; API: getList, getById, getAll, create, update, remove"
         },
         {
           "step": 3,
-          "action": "创建 roleModel.ts + role.ts API",
-          "file": "Pocket.Vue/src/api/model/roleModel.ts",
-          "code_hint": "RoleInfo, RoleForm; API: getRoleList, createRole, updateRole, deleteRole, getAllRoles, setRolePermissions"
+          "action": "创建物料管理页面 + 表单弹窗",
+          "file": "Pocket.Vue/src/pages/master/material/index.vue",
+          "code_hint": "t-table + 类型下拉(染料/助剂/化学品) + 关键词搜索 + MaterialForm.vue 弹窗"
         },
         {
           "step": 4,
-          "action": "创建用户管理页面 + 表单弹窗",
-          "file": "Pocket.Vue/src/pages/system/user/index.vue",
-          "code_hint": "t-table + 搜索栏 + UserForm.vue 弹窗（含角色下拉选择）"
+          "action": "创建机台管理页面 + 表单弹窗",
+          "file": "Pocket.Vue/src/pages/master/equipment/index.vue",
+          "code_hint": "t-table + 搜索 + EquipmentForm.vue 弹窗（编号、名称、备注）"
         },
         {
           "step": 5,
-          "action": "创建角色管理页面 + 表单弹窗",
-          "file": "Pocket.Vue/src/pages/system/role/index.vue",
-          "code_hint": "t-table + RoleForm.vue 弹窗（含 t-tree 权限勾选）"
+          "action": "创建主数据路由模块",
+          "file": "Pocket.Vue/src/router/modules/master.ts",
+          "code_hint": "/master → material, equipment, process（预留工艺路由占位）"
         },
         {
           "step": 6,
-          "action": "创建系统管理路由模块",
-          "file": "Pocket.Vue/src/router/modules/system.ts",
-          "code_hint": "/system -> user, /system -> role"
+          "action": "验证前端启动 + 页面可访问",
+          "file": "",
+          "code_hint": "cd Pocket.Vue && npm run dev，确认侧边栏主数据菜单和 CRUD 正常"
         }
       ],
-      "test_file": "tests/e2e/feat-009-frontend-pages.spec.ts",
-      "status": "passed",
+      "test_file": "tests/e2e/feat-015-frontend-material-equipment.spec.ts",
+      "status": "pending",
       "verification": {
-        "api_routes_checked": true,
-        "e2e_tests_created": true,
-        "e2e_tests_passed": true,
+        "api_routes_checked": false,
+        "e2e_tests_created": false,
+        "e2e_tests_passed": false,
         "required_tests": [
-          "user_page_access",
-          "user_core_elements",
-          "user_data_load",
-          "user_create",
-          "user_search",
-          "user_search_reset",
-          "role_page_access",
-          "role_core_elements",
-          "role_data_load",
-          "role_create",
-          "role_permission_dialog"
-        ],
-        "required_tests_passed": true,
-        "verified_at": "2026-04-01T22:00:00Z"
-      },
-      "completed_at": "2026-04-01T22:00:00Z",
-      "review": {
-        "last_review_at": "2026-04-01T21:00:00Z",
-        "reviewer": "superpowers:code-reviewer",
-        "status": "passed",
-        "issues": {
-          "critical": 0,
-          "important": 5,
-          "minor": 7
-        },
-        "fixed": {
-          "critical": 0,
-          "important": 3,
-          "minor": 0
-        },
-        "important_issues": [
-          "I-1: 角色页面搜索为前端过滤（后端 RoleService.GetList 无搜索参数，记录后续优化）",
-          "I-2: 前端 id 类型 number vs 后端 long（JS 限制，可接受）",
-          "I-3: 路由已添加 permission 元数据（system:user, system:role）",
-          "I-4: E2E 测试已移除 waitForTimeout，改用 DOM 条件等待",
-          "I-5: E2E 测试清理依赖后端 API 清理，记录后续优化"
-        ],
-        "minor_issues": [
-          "S-1: onPageChange 使用 any 类型，建议使用 TDesign PaginationProps",
-          "S-2: permTreeData 使用 any[]，建议定义树节点接口",
-          "S-3: 角色表单 code 字段缺少格式验证",
-          "S-4: 重置密码表单已补充 min:6 长度验证",
-          "S-5: 删除确认模板插值潜在 XSS（TDesign 自动转义）",
-          "S-6: 页面组件未使用 scoped style（当前无自定义 CSS）",
-          "S-7: fetchRoles 已添加 console.warn 错误提示"
+          "material_page_access",
+          "material_data_load",
+          "material_create",
+          "material_search",
+          "material_edit",
+          "material_delete",
+          "equipment_page_access",
+          "equipment_data_load",
+          "equipment_create",
+          "equipment_edit",
+          "equipment_delete"
         ]
       }
     },
     {
-      "id": "FEAT-010",
-      "plan_task": "Task 10",
+      "id": "FEAT-016",
+      "plan_task": "Task 6",
+      "category": "前端",
+      "priority": "high",
+      "test_type": "e2e",
+      "description": "前端 — 工艺管理页面（Tab 切换：工艺节点 + 工艺路线）+ API",
+      "acceptance_criteria": [
+        "processModel.ts 类型已创建",
+        "process.ts API 已创建",
+        "工艺管理页面（Tab 切换：工艺节点 / 工艺路线）已创建",
+        "工艺节点：列表 + 新增/编辑弹窗（含设备多选）",
+        "工艺路线：列表 + 新增/编辑弹窗（含节点选择+排序）",
+        "CRUD 操作正常"
+      ],
+      "implementation_steps": [
+        {
+          "step": 1,
+          "action": "创建 Process API 类型 + API 文件",
+          "file": "Pocket.Vue/src/api/model/processModel.ts",
+          "code_hint": "ProcessNodeInfo, ProcessGroupInfo, ProcessGroupForm, ProcessNodeForm; API: getNodeList, createNode, updateNode, deleteNode, getGroupList, getGroupById, createGroup, updateGroup, deleteGroup"
+        },
+        {
+          "step": 2,
+          "action": "创建工艺管理页面（Tab 切换）",
+          "file": "Pocket.Vue/src/pages/master/process/index.vue",
+          "code_hint": "t-tabs: 工艺节点 tab + 工艺路线 tab"
+        },
+        {
+          "step": 3,
+          "action": "创建工艺节点表单弹窗",
+          "file": "Pocket.Vue/src/pages/master/process/components/ProcessNodeForm.vue",
+          "code_hint": "顺序、编号、名称、备注、关联设备（多选下拉，数据源来自 equipment/all）"
+        },
+        {
+          "step": 4,
+          "action": "创建工艺路线表单弹窗",
+          "file": "Pocket.Vue/src/pages/master/process/components/ProcessGroupForm.vue",
+          "code_hint": "编号、名称、备注 + 节点选择（可排序列表，数据源来自 process-node/all）"
+        },
+        {
+          "step": 5,
+          "action": "验证工艺管理 CRUD",
+          "file": "",
+          "code_hint": "确认工艺节点和路线的 CRUD 正常，路线详情能看到关联的节点"
+        }
+      ],
+      "test_file": "tests/e2e/feat-016-frontend-process.spec.ts",
+      "status": "pending",
+      "verification": {
+        "api_routes_checked": false,
+        "e2e_tests_created": false,
+        "e2e_tests_passed": false,
+        "required_tests": [
+          "process_page_access",
+          "process_node_tab",
+          "process_node_create",
+          "process_node_edit",
+          "process_node_delete",
+          "process_group_tab",
+          "process_group_create",
+          "process_group_edit",
+          "process_group_delete",
+          "process_group_node_selection"
+        ]
+      }
+    },
+    {
+      "id": "FEAT-017",
+      "plan_task": "Task 7",
       "category": "集成",
       "priority": "high",
       "test_type": "e2e",
-      "description": "E2E 集成测试 — P1 完整流程验证（登录→权限→用户管理→角色管理）",
+      "description": "E2E 集成测试 — P2 完整流程验证（物料+机台+工艺+系统参数）",
       "acceptance_criteria": [
-        "admin/admin123 登录成功跳转首页",
-        "侧边栏显示系统管理菜单",
-        "用户管理 CRUD 完整流程正常",
-        "角色管理 CRUD 完整流程正常",
-        "未登录访问页面跳转到登录页",
-        "新创建用户能正常登录",
-        "删除用户无法登录"
+        "物料管理：新增染料/助剂/化学品，列表筛选，编辑，删除",
+        "机台管理：新增/编辑/删除设备",
+        "工艺节点：新增节点，关联设备",
+        "工艺路线：新增路线，选择并排序节点，查看详情",
+        "系统参数：查看/修改参数值",
+        "称量槽配置：查看/修改槽名"
       ],
       "implementation_steps": [
         {
           "step": 1,
           "action": "创建 E2E 测试骨架",
-          "file": "tests/e2e/feat-010-full-flow.spec.ts",
-          "code_hint": "test.describe('FEAT-010: P1 完整流程', () => { ... })"
+          "file": "tests/e2e/feat-017-full-flow.spec.ts",
+          "code_hint": "test.describe('FEAT-017: P2 主数据完整流程', () => { ... })"
         },
         {
           "step": 2,
-          "action": "实现登录流程测试",
-          "file": "tests/e2e/feat-010-full-flow.spec.ts",
-          "code_hint": "登录→首页跳转→侧边栏菜单检查"
+          "action": "实现物料管理完整流程测试",
+          "file": "tests/e2e/feat-017-full-flow.spec.ts",
+          "code_hint": "新增染料/助剂/化学品 → 列表筛选 → 编辑 → 删除"
         },
         {
           "step": 3,
-          "action": "实现用户管理 CRUD 测试",
-          "file": "tests/e2e/feat-010-full-flow.spec.ts",
-          "code_hint": "新增用户→用新用户登录→删除用户→验证无法登录"
+          "action": "实现机台管理 + 工艺管理流程测试",
+          "file": "tests/e2e/feat-017-full-flow.spec.ts",
+          "code_hint": "新增设备 → 新增工艺节点(关联设备) → 新增工艺路线(选择节点+排序) → 编辑 → 删除"
         },
         {
           "step": 4,
-          "action": "实现角色管理 CRUD 测试",
-          "file": "tests/e2e/feat-010-full-flow.spec.ts",
-          "code_hint": "新增角色→分配权限→编辑→删除"
+          "action": "实现系统参数验证",
+          "file": "tests/e2e/feat-017-full-flow.spec.ts",
+          "code_hint": "验证系统参数页面可访问，参数值可查看"
         }
       ],
-      "test_file": "tests/e2e/feat-010-full-flow.spec.ts",
-      "status": "passed",
+      "test_file": "tests/e2e/feat-017-full-flow.spec.ts",
+      "status": "pending",
       "verification": {
         "api_routes_checked": true,
-        "e2e_tests_created": true,
-        "e2e_tests_passed": true,
+        "e2e_tests_created": false,
+        "e2e_tests_passed": false,
         "required_tests": [
-          "login_and_navigate",
-          "user_crud_flow",
-          "role_crud_flow",
-          "new_user_login",
-          "deleted_user_cannot_login",
-          "unauthenticated_redirect"
-        ],
-        "required_tests_passed": true,
-        "verified_at": "2026-04-01T23:30:00Z"
-      },
-      "completed_at": "2026-04-01T23:30:00Z",
-      "review": {
-        "last_review_at": "2026-04-01T23:00:00Z",
-        "reviewer": "superpowers:code-reviewer",
-        "status": "passed",
-        "issues": {
-          "critical": 1,
-          "important": 4,
-          "minor": 5
-        },
-        "fixed": {
-          "critical": 1,
-          "important": 4,
-          "minor": 0
-        },
-        "important_issues": [
-          "C-1: API 响应格式不匹配 — getAdminToken/test#9/test#15 使用 result.data.token 但 [NonUnify] 返回扁平 result.token（已修复）",
-          "I-1: 测试#11/#13 使用 waitForTimeout(3000) 硬编码等待，替换为 waitForURL 条件等待（已修复）",
-          "I-2: .t-message 断言乐观，可能匹配错误消息而非成功消息（记录后续优化）",
-          "I-3: 删除/编辑操作前未验证搜索结果存在，已添加 expect 可见性断言（已修复）",
-          "I-4: 测试#13 未清理 cookies，已添加 clearCookies（已修复）"
-        ],
-        "minor_issues": [
-          "S-1: Date.now().toString(36) 唯一性在极端并行下可能冲突，可追加 random",
-          "S-2: serial 模式每个测试重新登录，牺牲速度换取隔离，可接受",
-          "S-3: FEAT-009 和 FEAT-010 loginAndNavigate 代码重复，后续提取共享工具",
-          "S-4: 无 playwright.config.ts 集中配置",
-          "S-5: 角色权限树对话框确定按钮可能匹配多个 dialog（实际不会同时打开）"
+          "material_full_flow",
+          "equipment_full_flow",
+          "process_node_with_equipment",
+          "process_group_with_nodes",
+          "system_config_page"
         ]
       }
     }
