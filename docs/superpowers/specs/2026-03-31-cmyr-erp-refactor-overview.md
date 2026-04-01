@@ -45,11 +45,32 @@ Pocket.Vue/src/
 
 ## 关键约定
 
-- **后端 API 命名**：RESTful 风格，Furion 动态路由自动生成
+- **后端 API 命名**：使用 Furion IDynamicApiController 自动生成路由，遵循 Furion 命名规范：
+  - 类名去掉"AppService"后缀即为控制器名（如 `UserAppService` → `/api/user`）
+  - 方法名即路由（如 `GetList` → `GET /api/user/get-list`，`Post` → `POST /api/user/post`）
+  - HTTP 动词由方法名前缀推断：Get→GET, Post→POST, Put→PUT, Delete→DELETE
+  - 使用 `[ApiDescriptionSettings(Name = "xxx")]` 自定义子路由名
+  - 前端调用时使用 Furion 生成的实际路径
 - **前端 API 层**：按模块分文件（`api/contract.ts`、`api/material.ts`）
 - **数据库迁移**：每个阶段完成后打一次 Migration
 - **接口响应统一格式**：`{ code: number, data: T, message: string }`
-- **分页统一**：`{ pageNumber, pageSize, totalItemCount, items }`
+- **分页统一**：使用自定义 `PageOutput<T>` 类（定义在 `Pocket.Server.Core/Models/PageOutput.cs`），字段：`{ pageNumber, pageSize, totalItemCount, totalPageCount, items }`。该类型与 Furion 的 UnifyResult 中间件兼容，作为 `{ code, data, message }` 中的 `data` 字段返回
+
+## 错误响应规范
+
+业务异常通过 `Oops.Oh("message")` 抛出，Furion 自动包装为统一响应：
+
+```json
+{ "statusCode": 400, "succeeded": false, "data": null, "errors": { "message": "错误描述" } }
+```
+
+| 场景 | HTTP 状态码 | 示例消息 |
+|------|------------|---------|
+| 参数验证失败 | 400 | 字段校验失败 |
+| 业务规则违反 | 400 | 用户名已存在 / 状态不允许此操作 |
+| 未认证 | 401 | 未登录或 Token 过期 |
+| 无权限 | 403 | 无操作权限 |
+| 资源不存在 | 404 | 用户不存在 |
 
 ## 分阶段方案（按依赖层自底向上）
 
@@ -71,8 +92,8 @@ Pocket.Vue/src/
   Material（物料）
   Equipment（机台）
   ProcessNode（工艺节点）── ProcessGroup（工艺路线）
-  ProcessNodeEquipment（节点-设备 多对多）
-  ProcessMapping（路线-节点 多对多）
+  ProcessNodeEquipment（节点-设备 多对多，关联表）
+  ProcessMapping（路线-节点 多对多，关联表，含 SortOrder 排序字段）
   SystemParameter（系统参数）
   WeighingBinConfig（称量槽配置）
 

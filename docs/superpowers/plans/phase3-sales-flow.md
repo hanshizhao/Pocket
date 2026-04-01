@@ -310,7 +310,9 @@ public interface IContractService
     void Update(long id, ContractInput input);
     void Delete(long id);
     long ImportFromOffer(long offerId); // 从报价单导入
-    void Approve(long id);              // 审核（简化为单步）
+    void SalesApprove(long id);         // 销售审核 (Status 0→1)
+    void ChiefApprove(long id);         // 总工审核 (Status 1→2)
+    void ProductionApprove(long id);    // 生产审核 (Status 2→3)
 }
 ```
 
@@ -330,7 +332,9 @@ POST   /api/contract/import-offer/{offerId}
 GET    /api/contract/get-list
 GET    /api/contract/get-by-id?id=
 PUT    /api/contract/put
-PUT    /api/contract/approve?id=
+PUT    /api/contract/sales-approve?id=
+PUT    /api/contract/chief-approve?id=
+PUT    /api/contract/production-approve?id=
 DELETE /api/contract/delete?id=
 ```
 

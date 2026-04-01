@@ -80,23 +80,24 @@
 ```
 POST   /api/auth/login              → 登录（返回 JWT Token + 用户信息）
 POST   /api/auth/logout             → 登出
-GET    /api/auth/current-user       → 获取当前登录用户信息 + 权限列表
+GET    /api/auth/get-current-user   → 获取当前登录用户信息 + 权限列表
 
-POST   /api/user                    → 创建用户
-GET    /api/user/list               → 用户列表（分页）
-GET    /api/user/{id}               → 用户详情
-PUT    /api/user/{id}               → 修改用户
-DELETE /api/user/{id}               → 删除用户（软删除）
-PUT    /api/user/{id}/reset-password → 重置密码
+POST   /api/user/post               → 创建用户
+GET    /api/user/get-list           → 用户列表（分页）
+GET    /api/user/get-by-id?id=      → 用户详情
+PUT    /api/user/put                 → 修改用户
+DELETE /api/user/delete?id=          → 删除用户（软删除）
+PUT    /api/user/reset-password      → 重置密码
 
-POST   /api/role                    → 创建角色
-GET    /api/role/list               → 角色列表
-GET    /api/role/{id}               → 角色详情（含权限列表）
-PUT    /api/role/{id}               → 修改角色
-DELETE /api/role/{id}               → 删除角色（软删除）
-PUT    /api/role/{id}/permissions   → 设置角色权限
+POST   /api/role/post               → 创建角色
+GET    /api/role/get-list            → 角色列表
+GET    /api/role/get-by-id?id=       → 角色详情（含权限列表）
+PUT    /api/role/put                 → 修改角色
+DELETE /api/role/delete?id=          → 删除角色（软删除）
+PUT    /api/role/permissions          → 设置角色权限
 
-GET    /api/permission/tree         → 获取权限树（全部）
+GET    /api/permission/tree          → 获取权限树（全部）
+GET    /api/permission/user-codes    → 获取当前用户权限编码列表
 ```
 
 ## 初始种子数据

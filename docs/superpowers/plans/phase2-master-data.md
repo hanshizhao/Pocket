@@ -370,24 +370,26 @@ public class ProcessNodeMappingInput
 
 - [ ] **Step 3: 创建 ProcessAppService**
 
-端点设计：
-```
-GET  /api/process/node-list          → 节点分页
-GET  /api/process/node-all           → 节点全量下拉
-POST /api/process/node               → 新增节点
-PUT  /api/process/node/{id}          → 编辑节点
-DELETE /api/process/node/{id}        → 删除节点
+端点设计 — 拆分为两个 AppService：
 
-GET  /api/process/group-list         → 路线分页
-GET  /api/process/group/{id}         → 路线详情（含节点）
-POST /api/process/group              → 新增路线
-PUT  /api/process/group/{id}         → 编辑路线
-DELETE /api/process/group/{id}       → 删除路线
+**ProcessNodeAppService** → `/api/process-node/`
+```
+GET    /api/process-node/get-list
+GET    /api/process-node/get-by-id?id=
+GET    /api/process-node/get-all
+POST   /api/process-node/post
+PUT    /api/process-node/put
+DELETE /api/process-node/delete?id=
 ```
 
-> Furion Dynamic API 的路由规则：方法名以 `Node` 开头和 `Group` 开头会自动分组。需要使用 `[ApiDescriptionSettings(Name = "xxx")]` 控制路由名或使用分拆为两个 AppService。
-
-**推荐方案：** 拆分为 `ProcessNodeAppService` 和 `ProcessGroupAppService` 两个控制器，路由更清晰。
+**ProcessGroupAppService** → `/api/process-group/`
+```
+GET    /api/process-group/get-list
+GET    /api/process-group/get-by-id?id=
+POST   /api/process-group/post
+PUT    /api/process-group/put
+DELETE /api/process-group/delete?id=
+```
 
 - [ ] **Step 4: 创建 SystemConfigService**
 

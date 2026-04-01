@@ -120,19 +120,19 @@ DELETE /api/equipment/{id}          → 软删除
 
 ```
 # 工艺节点
-GET    /api/process-node/list       → 分页查询
-GET    /api/process-node/{id}       → 详情
-GET    /api/process-node/all        → 全量下拉列表
-POST   /api/process-node            → 新增
-PUT    /api/process-node/{id}       → 修改
-DELETE /api/process-node/{id}       → 软删除
+GET    /api/process-node/get-list       → 分页查询
+GET    /api/process-node/get-by-id?id=  → 详情
+GET    /api/process-node/get-all        → 全量下拉列表
+POST   /api/process-node/post           → 新增
+PUT    /api/process-node/put            → 修改
+DELETE /api/process-node/delete?id=     → 软删除
 
 # 工艺路线
-GET    /api/process-group/list      → 分页查询
-GET    /api/process-group/{id}      → 详情（含节点列表 + 每个节点的设备列表）
-POST   /api/process-group           → 新增（含节点选择和排序）
-PUT    /api/process-group/{id}      → 修改（含节点选择和排序）
-DELETE /api/process-group/{id}      → 软删除
+GET    /api/process-group/get-list      → 分页查询
+GET    /api/process-group/get-by-id?id= → 详情（含节点列表 + 每个节点的设备列表）
+POST   /api/process-group/post          → 新增（含节点选择和排序）
+PUT    /api/process-group/put           → 修改（含节点选择和排序）
+DELETE /api/process-group/delete?id=    → 软删除
 ```
 
 ### 前端页面
@@ -177,3 +177,16 @@ PUT    /api/weighing-bin-config/{id} → 修改槽配置
 ### 说明
 
 这两个是 P4 称料模块的前置配置。P2 阶段只需建表和简单管理页面，可在系统管理菜单下放置。
+
+---
+
+## 数据库索引规范
+
+所有高频查询字段需建立索引，在各实体的 EF Core Fluent API 配置中添加：
+- Material: 复合索引 `(Type, Name)` 用于按类型+名称搜索
+- Equipment: `Code` 唯一索引, `Name` 唯一索引
+- ProcessNode: `Code` 唯一索引, `Name` 唯一索引
+- ProcessGroup: `Code` 唯一索引, `Name` 唯一索引
+- ProductionPlan: `(ContractId, ColorId)` 复合唯一索引，防止重复排产
+- WarehouseEntry: `(ColorId, EntryDate)` 复合索引，支持按颜色+日期查询
+- MaterialConsumption: `ColorId` 索引，支持按颜色汇总成本

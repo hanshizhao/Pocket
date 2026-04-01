@@ -90,21 +90,19 @@ public class WarehouseEntry : BaseEntity
 - [ ] **Step 2: 创建 MaterialConsumption 实体**
 
 ```csharp
-public class MaterialConsumption
+public class MaterialConsumption : BaseEntity
 {
-    public long Id { get; set; }
     public long ColorId { get; set; }
     public long MaterialId { get; set; }
     public decimal MaterialPrice { get; set; }
     public decimal ConsumedQty { get; set; }
-    public string OperatorName { get; set; } = string.Empty;
-    public DateTime CreatedTime { get; set; } = DateTime.UtcNow;
-    public bool IsDeleted { get; set; }
+    public string? OperatorName { get; set; }
 
     public ContractColor? Color { get; set; }
     public Material? Material { get; set; }
 }
 ```
+Note: OperatorName is now optional since BaseEntity provides CreatedByName. The service can use either CreatedByName or keep OperatorName for backward compatibility during the transition.
 
 - [ ] **Step 3: 创建配置 + 更新 DbContext + 验证编译 + Commit**
 
@@ -185,29 +183,54 @@ public class WarehouseService : IWarehouseService, ITransient
         UpdateColorCumulative(input.ColorId);
     }
 
+    // 注意：ContractColor 实体需要添加 RowVersion（byte[]）字段以支持乐观并发控制
     private void UpdateColorCumulative(long colorId)
     {
-        var color = _colorRepo.AsQueryable().FirstOrDefault(c => c.Id == colorId);
-        var entries = _repo.AsQueryable()
-            .Where(e => e.ColorId == colorId && !e.IsDeleted).ToList();
-
-        color.CumulativeTotal = entries.Sum(e =>
-            e.RollFirstGrade + (e.GradedProduct ?? 0) +
-            (e.SeparateFabric ?? 0) + (e.InternalTransfer ?? 0) +
-            (e.MillDowngrade ?? 0) + (e.EdgeFabric ?? 0));
-
-        color.CumulativeFirstGrade = entries.Sum(e => e.RollFirstGrade);
-
-        if (color.CumulativeTotal > 0 && color.DemandQty > 0 &&
-            color.CumulativeTotal >= color.DemandQty)
+        int retries = 3;
+        while (retries-- > 0)
         {
-            color.CompletionStatus = "已完结";
-        }
+            try
+            {
+                var color = _colorRepo.AsQueryable().FirstOrDefault(c => c.Id == colorId);
+                var entries = _repo.AsQueryable()
+                    .Where(e => e.ColorId == colorId && !e.IsDeleted).ToList();
 
-        _colorRepo.Update(color);
+                color.CumulativeTotal = entries.Sum(e =>
+                    e.RollFirstGrade + (e.GradedProduct ?? 0) +
+                    (e.SeparateFabric ?? 0) + (e.InternalTransfer ?? 0) +
+                    (e.MillDowngrade ?? 0) + (e.EdgeFabric ?? 0));
+                color.CumulativeFirstGrade = entries.Sum(e => e.RollFirstGrade);
+
+                if (color.CumulativeTotal > 0 && color.DemandQty > 0 &&
+                    color.CumulativeTotal >= color.DemandQty)
+                    color.CompletionStatus = "已完结";
+                else
+                    color.CompletionStatus = "未完结";
+
+                _colorRepo.Update(color);
+                return; // 成功则退出
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                // 乐观并发冲突，重试
+                if (retries == 0) throw;
+            }
+        }
     }
 
     // 分页查询、详情、每日汇总...
+
+    public void Delete(long id)
+    {
+        var entry = _repo.Find(id) ?? throw Oops.Oh("入库记录不存在");
+        var colorId = entry.ColorId;
+
+        entry.IsDeleted = true;
+        _repo.Update(entry);
+
+        // 删除后重新计算累计数据
+        UpdateColorCumulative(colorId);
+    }
 }
 ```
 
@@ -217,6 +240,7 @@ public class WarehouseService : IWarehouseService, ITransient
 POST   /api/warehouse/post
 GET    /api/warehouse/list
 GET    /api/warehouse/get-by-id?id=
+PUT    /api/warehouse/put                 → 修改入库记录（修改后自动重算累计数据）
 GET    /api/warehouse/daily-report?startDate=&endDate=
 DELETE /api/warehouse/delete?id=
 ```
@@ -284,6 +308,13 @@ public class ConsumptionService : IConsumptionService, ITransient
 
     public void Create(ConsumptionInput input)
     {
+        // 校验合同已审核
+        var color = _colorRepo.Find(input.ColorId)
+            ?? throw Oops.Oh("合同颜色不存在");
+        var contract = _contractRepo.Find(color.ContractId);
+        if (contract == null || contract.Status != 3)
+            throw Oops.Oh("合同未审核，无法录入消耗记录");
+
         foreach (var item in input.Items)
         {
             if (item.ConsumedQty <= 0) continue;
@@ -376,9 +407,54 @@ public class MaterialTop { public string MaterialName { get; set; } public decim
 public class DailyConsumption { public string Date { get; set; } public decimal Qty { get; set; } }
 
 // 明细行
-public class SalesDetailRow { public string OrderNo { get; set; } public string Customer { get; set; } /* ... */ }
-public class ProductionDetailRow { /* ... */ }
-public class ConsumptionDetailRow { /* ... */ }
+// 销售明细
+public class SalesDetailRow
+{
+    public string OrderNo { get; set; }
+    public string Customer { get; set; }
+    public string? Spec { get; set; }
+    public string ColorName { get; set; }
+    public decimal? DemandQty { get; set; }
+    public decimal? PreQuotePrice { get; set; }
+    public decimal? OrderPrice { get; set; }
+    public DateTime CreatedTime { get; set; }
+    public decimal? CumulativeTotal { get; set; }
+    public decimal? CumulativeFirstGrade { get; set; }
+    public decimal? Cost { get; set; }
+    public string CompletionStatus { get; set; }
+    public string SchedulingStatus { get; set; }
+    public DateTime? LastWarehouseTime { get; set; }
+}
+
+// 生产明细
+public class ProductionDetailRow
+{
+    public DateTime CreatedTime { get; set; }
+    public string? DeliveryDate { get; set; }
+    public string OrderNo { get; set; }
+    public string? Spec { get; set; }
+    public string? GreyFabricOrigin { get; set; }
+    public string ColorName { get; set; }
+    public decimal? InputQty { get; set; }
+    public string? GreyFabricWeight { get; set; }
+    public string? FinishedWidth { get; set; }
+    public string Customer { get; set; }
+    public string? ProcessFlow { get; set; }
+}
+
+// 消耗明细
+public class ConsumptionDetailRow
+{
+    public string Customer { get; set; }
+    public string OrderNo { get; set; }
+    public string ColorName { get; set; }
+    public string MaterialName { get; set; }
+    public decimal ConsumedQty { get; set; }
+    public decimal MaterialPrice { get; set; }
+    public decimal Subtotal { get; set; }
+    public DateTime CreatedTime { get; set; }
+    public string OperatorName { get; set; }
+}
 ```
 
 - [ ] **Step 2: 创建 DashboardService — 聚合查询**

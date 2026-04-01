@@ -144,7 +144,7 @@ DELETE /api/offer/{id}                   → 删除（软删除，仅未提交�
 | ContractRemark | string? | 合同备注 |
 | ProcessFlow | string? | 工艺流程 |
 | InspectionItems | string? | 检测项目 |
-| Status | int | 状态（0未审核 1已审核） |
+| Status | int | 状态（见下方状态流转） |
 | SalesReviewer | string? | 销售审核人 |
 | SalesReviewTime | DateTime? | 销售审核时间 |
 | ChiefReviewer | string? | 总工审核人 |
@@ -153,6 +153,12 @@ DELETE /api/offer/{id}                   → 删除（软删除，仅未提交�
 | ProductionReviewTime | DateTime? | 生产审核时间 |
 | IsDeleted | bool | 软删除 |
 | 审计字段 | | |
+
+Contract 状态流转：
+- 0: 未审核 → 销售审核通过 → 1
+- 1: 销售已审 → 总工审核通过 → 2
+- 2: 总工已审 → 生产审核通过 → 3（已审核）
+- 任一级可退审回上一级
 
 #### ContractColor（合同颜色）
 
@@ -187,7 +193,9 @@ POST   /api/contract/import-offer/{offerId} → 从报价单导入生成合同
 GET    /api/contract/list                → 分页查询（按状态筛选）
 GET    /api/contract/{id}                → 详情（含颜色明细）
 PUT    /api/contract/{id}                → 修改（仅未审核状态）
-PUT    /api/contract/{id}/approve        → 审核（支持多级：销售→总工→生产）
+PUT    /api/contract/{id}/sales-approve    → 销售审核
+PUT    /api/contract/{id}/chief-approve    → 总工审核
+PUT    /api/contract/{id}/production-approve → 生产审核
 DELETE /api/contract/{id}                → 删除（软删除，仅未审核状态）
 ```
 

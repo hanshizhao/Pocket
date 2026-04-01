@@ -36,7 +36,8 @@
 | Rework | string? | 处方回修 |
 | SampleApproval | string? | 仿样审核 |
 | Status | int | 状态（0未完成 1已完成 2已使用） |
-| CreatedBy | string | 制表人 |
+| CreatedBy | long? | 制表人ID（继承自 BaseEntity） |
+| CreatedByName | string? | 制表人姓名（继承自 BaseEntity） |
 | PostDate | DateTime | 提交日期 |
 | IsDeleted | bool | 软删除 |
 | 审计字段 | | |

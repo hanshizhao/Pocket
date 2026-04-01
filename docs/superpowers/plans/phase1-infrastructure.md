@@ -181,6 +181,8 @@ public class DefaultDbContext : AppDbContext<DefaultDbContext>
 }
 ```
 
+> **安全注意：** `IssuerSigningKey` 仅用于开发环境。生产环境必须通过环境变量或密钥管理服务注入，不得写入配置文件。开发环境应使用独立的密钥，与生产密钥隔离。
+
 - [ ] **Step 4: 更新 appsettings.Development.json — 修正连接字符串名称**
 
 将连接字符串名从 `"Gentle"` 改为 `"Pocket.Server"`：
@@ -238,8 +240,10 @@ public abstract class BaseEntity
     public long Id { get; set; }
     public bool IsDeleted { get; set; } = false;
     public long? CreatedBy { get; set; }
+    public string? CreatedByName { get; set; }
     public DateTime CreatedTime { get; set; } = DateTime.UtcNow;
     public long? UpdatedBy { get; set; }
+    public string? UpdatedByName { get; set; }
     public DateTime? UpdatedTime { get; set; }
 }
 ```
@@ -897,7 +901,8 @@ public class UserService : IUserService, ITransient
             Phone = input.Phone,
             Department = input.Department,
             RoleId = input.RoleId,
-            CreatedBy = UserManager.UserId.ToLong()
+            CreatedBy = UserManager.UserId.ToLong(),
+            CreatedByName = UserManager.UserName
         };
         _repo.Insert(user);
     }
@@ -916,6 +921,7 @@ public class UserService : IUserService, ITransient
         user.Department = input.Department;
         user.RoleId = input.RoleId;
         user.UpdatedBy = UserManager.UserId.ToLong();
+        user.UpdatedByName = UserManager.UserName;
         user.UpdatedTime = DateTime.UtcNow;
         _repo.Update(user);
     }
@@ -926,6 +932,7 @@ public class UserService : IUserService, ITransient
             ?? throw Oops.Oh("用户不存在");
         user.IsDeleted = true;
         user.UpdatedBy = UserManager.UserId.ToLong();
+        user.UpdatedByName = UserManager.UserName;
         user.UpdatedTime = DateTime.UtcNow;
         _repo.Update(user);
     }
@@ -936,6 +943,7 @@ public class UserService : IUserService, ITransient
             ?? throw Oops.Oh("用户不存在");
         user.Password = BCrypt.Net.BCrypt.HashPassword(newPassword);
         user.UpdatedBy = UserManager.UserId.ToLong();
+        user.UpdatedByName = UserManager.UserName;
         user.UpdatedTime = DateTime.UtcNow;
         _repo.Update(user);
     }
@@ -1078,7 +1086,8 @@ public class RoleService : IRoleService, ITransient
             Name = input.Name,
             Code = input.Code,
             Description = input.Description,
-            CreatedBy = UserManager.UserId.ToLong()
+            CreatedBy = UserManager.UserId.ToLong(),
+            CreatedByName = UserManager.UserName
         };
         _repo.Insert(role);
         if (input.PermissionIds.Any())
@@ -1095,6 +1104,7 @@ public class RoleService : IRoleService, ITransient
         role.Code = input.Code;
         role.Description = input.Description;
         role.UpdatedBy = UserManager.UserId.ToLong();
+        role.UpdatedByName = UserManager.UserName;
         role.UpdatedTime = DateTime.UtcNow;
         _repo.Update(role);
         SetPermissions(id, input.PermissionIds);
@@ -1375,22 +1385,30 @@ public class SeedDataService : ITransient
 
         var roles = new List<Role>
         {
-            new() { Id = 1, Name = "管理员", Code = "ADMIN", Description = "系统管理员，拥有所有权限" },
-            new() { Id = 2, Name = "业务员", Code = "SALES", Description = "报价创建、合同管理" },
-            new() { Id = 3, Name = "合同审核", Code = "CONTRACT_REVIEW", Description = "合同审核" },
-            new() { Id = 4, Name = "化验室", Code = "LAB", Description = "报价定价、处方管理、物料管理" },
-            new() { Id = 5, Name = "生产车间", Code = "PRODUCTION", Description = "生产计划、称料、质检入库" },
-            new() { Id = 6, Name = "技术审核", Code = "TECH", Description = "报价技术审核" },
-            new() { Id = 7, Name = "总经理", Code = "BOSS", Description = "报价最终审核" },
+            new() { Name = "管理员", Code = "ADMIN", Description = "系统管理员，拥有所有权限" },
+            new() { Name = "业务员", Code = "SALES", Description = "报价创建、合同管理" },
+            new() { Name = "合同审核", Code = "CONTRACT_REVIEW", Description = "合同审核" },
+            new() { Name = "化验室", Code = "LAB", Description = "报价定价、处方管理、物料管理" },
+            new() { Name = "生产车间", Code = "PRODUCTION", Description = "生产计划、称料、质检入库" },
+            new() { Name = "技术审核", Code = "TECH", Description = "报价技术审核" },
+            new() { Name = "总经理", Code = "BOSS", Description = "报价最终审核" },
         };
 
         foreach (var r in roles) _roleRepo.Insert(r);
 
-        // 管理员分配全部权限
-        var allPermIds = Enumerable.Range(1, 25).Select(i => (long)i).ToList();
+        // 查找管理员角色（通过 Code 查找，获取雪花ID）
+        var adminRole = _roleRepo.AsQueryable().First(r => r.Code == "ADMIN");
+
+        // 获取所有权限的 ID
+        var allPermIds = _permRepo.AsQueryable().Select(p => p.Id).ToList();
         foreach (var pid in allPermIds)
-            _rpRepo.Insert(new RolePermission { RoleId = 1, PermissionId = pid });
+            _rpRepo.Insert(new RolePermission { RoleId = adminRole.Id, PermissionId = pid });
+
+        // 保存管理员角色 ID 供 SeedAdminUser 使用
+        _adminRoleId = adminRole.Id;
     }
+
+    private long _adminRoleId;
 
     private void SeedAdminUser()
     {
@@ -1402,14 +1420,14 @@ public class SeedDataService : ITransient
             Password = BCrypt.Net.BCrypt.HashPassword("admin123"),
             RealName = "系统管理员",
             Department = "管理员",
-            RoleId = 1,
+            RoleId = _adminRoleId,
             Status = 0
         });
     }
 }
 ```
 
-> **注意：** 实体 Id 使用手动指定（非雪花ID）以确保种子数据 ID 固定。需要在对应的 Config 中对种子实体不做唯一约束冲突检查，或者在 DbContext 的 `OnModelCreating` 中使用 `.HasData()` 替代。推荐在 Seed 方法中先检查是否已存在再插入。
+> **注意：** 种子数据使用手动指定 ID，需在 DbContext 的 `OnModelCreating` 中使用 `modelBuilder.Entity<Permission>().Property(p => p.Id).ValueGeneratedNever()` 对种子实体禁用自动 ID 生成。或者改用 EF Core 的 `HasData()` 方法在 `OnModelCreating` 中配置种子数据，这样可以完全避免 ID 冲突问题。
 
 - [ ] **Step 2: 在 Startup.cs 中触发种子数据**
 

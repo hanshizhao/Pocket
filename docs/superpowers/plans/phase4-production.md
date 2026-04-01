@@ -91,7 +91,7 @@ public class Formula : BaseEntity
     public string? Rework { get; set; }
     public string? SampleApproval { get; set; }
     public int Status { get; set; } = 0;  // 0未完成 1已完成 2已使用
-    public string CreatedBy { get; set; } = string.Empty;
+    // 制表人使用 BaseEntity 继承的 CreatedBy (long?) 和 CreatedByName (string?)
     public DateTime PostDate { get; set; } = DateTime.UtcNow;
 
     public ContractColor? Color { get; set; }
@@ -304,12 +304,69 @@ public class FormulaService : IFormulaService, ITransient
     // 创建处方
     public long Create(FormulaInput input)
     {
-        // 1. 校验 ColorId 对应的合同已审核
-        // 2. 创建 Formula，从 ContractColor/Contract 填充 OrderNo/Customer/Spec 等
-        // 3. 轧染类型：Usage = Concentration * (Volume / 1000)
-        // 4. 卷染/溢流：直接使用用户输入的 Usage
-        // 5. 保存 FormulaDye/Auxiliary 明细
-        // 6. 如有 Dye.Usage > 0，Status = 1(已完成)，否则 Status = 0
+        // 1. 校验合同已审核
+        var color = _colorRepo.Find(input.ColorId)
+            ?? throw Oops.Oh("合同颜色不存在");
+        var contract = _contractRepo.Find(color.ContractId);
+        if (contract == null || contract.Status != 3)
+            throw Oops.Oh("合同未审核，无法创建处方");
+
+        // 2. 创建 Formula
+        var formula = new Formula
+        {
+            OrderNo = contract.OrderNo,
+            ColorId = input.ColorId,
+            Customer = contract.CustomerName,
+            Spec = contract.Spec,
+            Shade = color.Name,
+            LightSource = contract.LightSource,
+            Type = input.Type,
+            Volume = input.Volume,
+            // ... 其他工艺参数从 input 映射
+            CreatedBy = UserManager.UserId.ToLong(),
+            CreatedByName = UserManager.UserName,
+            PostDate = DateTime.UtcNow,
+        };
+
+        // 3. 处理染料明细 — 根据处方类型计算用量
+        foreach (var dyeInput in input.Dyes)
+        {
+            decimal usage;
+            if (input.Type == "轧染" && input.Volume.HasValue && input.Volume.Value > 0)
+            {
+                // 轧染：用量 = 浓度 × (毫升数 / 1000)
+                usage = dyeInput.Concentration * (input.Volume.Value / 1000m);
+            }
+            else
+            {
+                // 卷染/溢流：直接使用浓度值作为用量
+                usage = dyeInput.Concentration;
+            }
+
+            formula.Dyes.Add(new FormulaDye
+            {
+                MaterialId = dyeInput.MaterialId,
+                Concentration = dyeInput.Concentration,
+                Usage = usage,
+                OriginalConc = dyeInput.Concentration,  // 记录初始浓度
+            });
+        }
+
+        // 4. 处理化助料明细
+        foreach (var auxInput in input.Auxiliaries)
+        {
+            formula.Auxiliaries.Add(new FormulaAuxiliary
+            {
+                MaterialId = auxInput.MaterialId,
+                Usage = auxInput.Usage,
+            });
+        }
+
+        // 5. 自动判断状态
+        formula.Status = formula.Dyes.Any(d => d.Usage > 0) ? 1 : 0;
+
+        _formulaRepo.Insert(formula);
+        return formula.Id;
     }
 
     // 从已有处方导入模板

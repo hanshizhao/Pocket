@@ -40,12 +40,20 @@
   - 当 CumulativeTotal >= DemandQty 时，CompletionStatus 更新为"已完结"
 - 必须选择已审核的合同
 
+### 并发控制
+
+ContractColor 的累计数据更新使用乐观并发控制：
+- ContractColor 实体添加 `RowVersion`（byte[]）字段
+- EF Core 自动处理并发冲突，当多个入库记录同时更新同一颜色时，后提交的事务将收到 `DbUpdateConcurrencyException`
+- 服务层捕获该异常后重试（最多 3 次）
+
 ### API
 
 ```
 POST   /api/warehouse-entry              → 新增入库记录
 GET    /api/warehouse-entry/list         → 分页查询（按合同、日期筛选）
 GET    /api/warehouse-entry/{id}         → 详情
+PUT    /api/warehouse-entry/{id}         → 修改入库记录（修改后自动重算累计数据）
 GET    /api/warehouse-entry/daily-report → 每日质检汇总（按日期范围）
 DELETE /api/warehouse-entry/{id}         → 删除（软删除）
 ```
@@ -83,6 +91,7 @@ DELETE /api/warehouse-entry/{id}         → 删除（软删除）
 ### 业务规则
 
 - 消耗量必须 > 0
+- 创建消耗记录前必须校验对应的合同已审核（Contract.Status == 3）
 - 物料单价默认从物料主数据获取，可手动修改
 - 保存后自动触发成本重算：`ContractColor.Cost` = SUM(该颜色所有消耗记录的 ConsumedQty × MaterialPrice) + ContractColor.OtherCost
 - 支持消耗量调整（修正历史记录）
