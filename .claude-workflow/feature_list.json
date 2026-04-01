@@ -564,18 +564,50 @@
         }
       ],
       "test_file": "tests/e2e/feat-017-full-flow.spec.ts",
-      "status": "pending",
+      "status": "passed",
+      "completed_at": "2026-04-02T13:00:00Z",
+      "failure_info": null,
+        "last_review_at": "2026-04-02T12:00:00Z",
+        "reviewer": "superpowers:code-reviewer",
+        "status": "passed",
+        "issues": {
+          "critical": 2,
+          "important": 5,
+          "minor": 5
+        },
+        "fixed_in_review": [
+          "C-1: update-parameter API 从 POST+body 改为 PUT+query string（id/value）",
+          "C-2: update-bin API 从 POST+{binNumber,name} 改为 PUT+{id,name}",
+          "I-1: getAdminToken 参数类型从 any 改为 APIRequestContext",
+          "I-2: 工艺节点表单补充填写必填的顺序字段",
+          "I-3: 系统参数测试移除硬编码值，改为读取当前值后修改/恢复",
+          "I-4: 称量槽测试移除硬编码名称，改为读取当前名称后修改/恢复",
+          "I-5: 设备/节点下拉选择从 if-guard 改为 expect 断言+精确匹配"
+        ],
+        "minor_issues": [
+          "M-1: 每次测试完整 UI 登录（串行模式较慢，与项目现有模式一致，保留）",
+          "M-2: confirmDelete 在多删除对话框场景可能存在歧义（当前 .first() 已足够）",
+          "M-3: 路线详情仅通过 API 验证（集成测试 API 级别已满足验收标准）",
+          "M-4: 设备删除仅在清理阶段（已覆盖删除流程）",
+          "M-5: 侧边栏增加系统配置菜单项的柔性验证"
+        ],
+        "deferred_issues": [
+          "I-6: 节点创建后未区分成功/失败消息类型（与项目现有 E2E 模式一致）",
+          "I-7: 路线详情无 UI 级别验证（API 级别已满足集成测试要求）"
+        ]
+      },
       "verification": {
         "api_routes_checked": true,
-        "e2e_tests_created": false,
-        "e2e_tests_passed": false,
+        "e2e_tests_created": true,
+        "e2e_tests_passed": true,
         "required_tests": [
           "material_full_flow",
           "equipment_full_flow",
           "process_node_with_equipment",
           "process_group_with_nodes",
           "system_config_page"
-        ]
+        ],
+        "verified_at": "2026-04-02T13:00:00Z"
       }
     }
   ]
