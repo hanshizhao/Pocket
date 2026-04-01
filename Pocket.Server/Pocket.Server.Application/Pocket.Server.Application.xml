@@ -106,6 +106,16 @@
             <param name="userId">用户 ID</param>
             <returns>用户信息</returns>
         </member>
+        <member name="T:Pocket.Server.Application.Contract.ContractAppService">
+            <summary>
+            合同管理 API 服务
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Contract.Services.ContractService">
+            <summary>
+            合同服务实现 — CRUD + 从报价导入 + 3 步审核
+            </summary>
+        </member>
         <member name="T:Pocket.Server.Application.Equipment.Dtos.EquipmentInput">
             <summary>
             设备新增/编辑输入
