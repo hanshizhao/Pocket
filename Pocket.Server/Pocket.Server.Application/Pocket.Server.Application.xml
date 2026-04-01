@@ -156,6 +156,56 @@
             子级权限列表
             </summary>
         </member>
+        <member name="T:Pocket.Server.Application.PermissionAppService">
+            <summary>
+            权限管理 API 服务
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.PermissionAppService.GetTree">
+            <summary>
+            获取权限树
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.PermissionAppService.GetUserCodes">
+            <summary>
+            获取当前用户的权限编码列表
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.IPermissionService">
+            <summary>
+            权限服务接口
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.IPermissionService.GetTree">
+            <summary>
+            获取权限树
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.IPermissionService.GetCodesByUserId(System.Int64)">
+            <summary>
+            根据用户 ID 获取权限编码列表
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.PermissionService">
+            <summary>
+            权限服务实现
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.PermissionService.GetTree">
+            <summary>
+            获取权限树
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.PermissionService.GetCodesByUserId(System.Int64)">
+            <summary>
+            根据用户 ID 获取权限编码列表
+            </summary>
+        </member>
+        <member name="F:Pocket.Server.Application.PermissionService.MaxTreeDepth">
+            <summary>
+            构建权限树（O(n) 复杂度 + 深度保护 + 循环引用检测）
+            </summary>
+        </member>
         <member name="T:Pocket.Server.Application.Role.Dtos.RoleInput">
             <summary>
             角色新增/编辑输入
@@ -216,6 +266,126 @@
             创建时间
             </summary>
         </member>
+        <member name="T:Pocket.Server.Application.RoleAppService">
+            <summary>
+            角色管理 API 服务
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.RoleAppService.GetList(System.Int32,System.Int32)">
+            <summary>
+            分页查询角色列表
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.RoleAppService.GetById(System.Int64)">
+            <summary>
+            根据 ID 获取角色
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.RoleAppService.GetAll">
+            <summary>
+            获取所有角色（不分页）
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.RoleAppService.Post(Pocket.Server.Application.Role.Dtos.RoleInput)">
+            <summary>
+            新增角色
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.RoleAppService.Put(Pocket.Server.Application.Role.Dtos.RoleInput)">
+            <summary>
+            编辑角色
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.RoleAppService.Delete(System.Int64)">
+            <summary>
+            删除角色
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.RoleAppService.PostPermissions(System.Int64,System.Collections.Generic.List{System.Int64})">
+            <summary>
+            设置角色权限
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.IRoleService">
+            <summary>
+            角色服务接口
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.IRoleService.GetList(System.Int32,System.Int32)">
+            <summary>
+            分页查询角色列表
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.IRoleService.GetById(System.Int64)">
+            <summary>
+            根据 ID 获取角色
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.IRoleService.GetAll">
+            <summary>
+            获取所有角色（不分页）
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.IRoleService.Create(Pocket.Server.Application.Role.Dtos.RoleInput)">
+            <summary>
+            创建角色
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.IRoleService.Update(Pocket.Server.Application.Role.Dtos.RoleInput)">
+            <summary>
+            更新角色
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.IRoleService.Delete(System.Int64)">
+            <summary>
+            删除角色
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.IRoleService.SetPermissions(System.Int64,System.Collections.Generic.List{System.Int64})">
+            <summary>
+            设置角色权限
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.RoleService">
+            <summary>
+            角色服务实现
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.RoleService.GetList(System.Int32,System.Int32)">
+            <summary>
+            分页查询角色列表
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.RoleService.GetById(System.Int64)">
+            <summary>
+            根据 ID 获取角色
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.RoleService.GetAll">
+            <summary>
+            获取所有角色（不分页）
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.RoleService.Create(Pocket.Server.Application.Role.Dtos.RoleInput)">
+            <summary>
+            创建角色
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.RoleService.Update(Pocket.Server.Application.Role.Dtos.RoleInput)">
+            <summary>
+            更新角色
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.RoleService.Delete(System.Int64)">
+            <summary>
+            删除角色
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.RoleService.SetPermissions(System.Int64,System.Collections.Generic.List{System.Int64})">
+            <summary>
+            设置角色权限
+            </summary>
+        </member>
         <member name="T:Pocket.Server.Application.SystemAppService">
             <summary>
             系统服务接口
@@ -226,6 +396,21 @@
             获取系统描述
             </summary>
             <returns></returns>
+        </member>
+        <member name="T:Pocket.Server.Application.User.Dtos.ResetPasswordInput">
+            <summary>
+            重置密码输入
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.User.Dtos.ResetPasswordInput.Id">
+            <summary>
+            用户 ID
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.User.Dtos.ResetPasswordInput.NewPassword">
+            <summary>
+            新密码
+            </summary>
         </member>
         <member name="T:Pocket.Server.Application.User.Dtos.UserInput">
             <summary>
@@ -355,6 +540,111 @@
         <member name="P:Pocket.Server.Application.User.Dtos.UserQueryInput.Status">
             <summary>
             状态筛选：1=启用，0=禁用，null=全部
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.IUserService">
+            <summary>
+            用户服务接口
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.IUserService.GetList(Pocket.Server.Application.User.Dtos.UserQueryInput)">
+            <summary>
+            分页查询用户列表
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.IUserService.GetById(System.Int64)">
+            <summary>
+            根据 ID 获取用户
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.IUserService.Create(Pocket.Server.Application.User.Dtos.UserInput)">
+            <summary>
+            创建用户
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.IUserService.Update(Pocket.Server.Application.User.Dtos.UserInput)">
+            <summary>
+            更新用户
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.IUserService.Delete(System.Int64)">
+            <summary>
+            删除用户
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.IUserService.ResetPassword(System.Int64,System.String)">
+            <summary>
+            重置密码
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.UserService">
+            <summary>
+            用户服务实现
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.UserService.GetList(Pocket.Server.Application.User.Dtos.UserQueryInput)">
+            <summary>
+            分页查询用户列表
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.UserService.GetById(System.Int64)">
+            <summary>
+            根据 ID 获取用户
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.UserService.Create(Pocket.Server.Application.User.Dtos.UserInput)">
+            <summary>
+            创建用户
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.UserService.Update(Pocket.Server.Application.User.Dtos.UserInput)">
+            <summary>
+            更新用户
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.UserService.Delete(System.Int64)">
+            <summary>
+            删除用户
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.UserService.ResetPassword(System.Int64,System.String)">
+            <summary>
+            重置密码
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.UserAppService">
+            <summary>
+            用户管理 API 服务
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.UserAppService.GetList(Pocket.Server.Application.User.Dtos.UserQueryInput)">
+            <summary>
+            分页查询用户列表
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.UserAppService.GetById(System.Int64)">
+            <summary>
+            根据 ID 获取用户
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.UserAppService.Post(Pocket.Server.Application.User.Dtos.UserInput)">
+            <summary>
+            新增用户
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.UserAppService.Put(Pocket.Server.Application.User.Dtos.UserInput)">
+            <summary>
+            编辑用户
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.UserAppService.Delete(System.Int64)">
+            <summary>
+            删除用户
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.UserAppService.PutResetPassword(Pocket.Server.Application.User.Dtos.ResetPasswordInput)">
+            <summary>
+            重置密码
             </summary>
         </member>
     </members>

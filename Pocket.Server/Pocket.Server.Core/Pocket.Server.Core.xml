@@ -19,5 +19,40 @@
             更新人 ID
             </summary>
         </member>
+        <member name="T:Pocket.Server.Core.Models.PageOutput`1">
+            <summary>
+            通用分页输出
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Core.Models.PageOutput`1.PageNumber">
+            <summary>
+            当前页码（从 1 开始）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Core.Models.PageOutput`1.PageSize">
+            <summary>
+            每页条数
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Core.Models.PageOutput`1.TotalItemCount">
+            <summary>
+            总记录数
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Core.Models.PageOutput`1.TotalPageCount">
+            <summary>
+            总页数
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Core.Models.PageOutput`1.Items">
+            <summary>
+            数据列表
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Core.Models.PageOutput`1.Create(System.Int32,System.Int32,System.Int64,System.Collections.Generic.List{`0})">
+            <summary>
+            创建分页输出（含页数计算，DRY 封装）
+            </summary>
+        </member>
     </members>
 </doc>

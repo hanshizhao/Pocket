@@ -412,19 +412,66 @@
         }
       ],
       "test_file": "tests/api-runtime/feat-005-crud-services.spec.ts",
-      "status": "pending",
+      "status": "passed",
       "verification": {
-        "api_routes_checked": false,
-        "e2e_tests_created": false,
-        "e2e_tests_passed": false,
+        "api_routes_checked": true,
+        "e2e_tests_created": true,
+        "e2e_tests_passed": true,
+        "required_tests": [
+          "user_list_pagination", "user_search", "user_create_query_delete", "user_edit",
+          "user_reset_password", "user_duplicate_error", "user_unauthorized",
+          "role_list_pagination", "role_create_query_delete", "role_edit",
+          "role_get_all", "role_set_permissions",
+          "permission_tree", "permission_user_codes", "permission_unauthorized"
+        ],
+        "required_tests_passed": true,
+        "verified_at": "2026-04-01T15:33:00Z",
         "api_routes": {
           "base": "/api",
           "endpoints": [
-            "user/get-list", "user/get-by-id", "user/post", "user/put", "user/delete", "user/reset-password",
-            "role/get-list", "role/get-by-id", "role/post", "role/put", "role/delete", "role/permissions", "role/all",
+            "user/list", "user/by-id", "user/post", "user/put", "user/delete", "user/reset-password",
+            "role/list", "role/by-id", "role/post", "role/put", "role/delete", "role/permissions", "role/all",
             "permission/tree", "permission/user-codes"
           ]
         }
+      },
+      "completed_at": "2026-04-01T15:33:00Z",
+      "review": {
+        "last_review_at": "2026-04-01T18:00:00Z",
+        "reviewer": "superpowers:code-reviewer",
+        "status": "passed",
+        "issues": {
+          "critical": 3,
+          "important": 7,
+          "minor": 8
+        },
+        "fixed": {
+          "critical": 3,
+          "important": 6,
+          "minor": 8
+        },
+        "important_issues": [
+          "C-1: UserService.Create 添加 Username/Password 非空验证",
+          "C-2: ResetPassword 改用 ResetPasswordInput DTO 从 body 传参（安全修复）",
+          "C-3: ResetPassword 添加 newPassword 非空验证",
+          "I-1: RoleService.Create 添加事务包裹",
+          "I-2: RoleService.Delete 添加事务包裹",
+          "I-3: GetCodesByUserId 优化为 JOIN 单查询",
+          "I-4: BuildTree 添加深度保护 + 循环引用检测",
+          "I-5: Create/SetPermissions 验证 PermissionIds 存在性",
+          "I-6: 移除 UserAppService 未使用的 IHttpContextAccessor",
+          "I-7: RBAC 为已知功能不足，后续补充"
+        ],
+        "minor_issues": [
+          "S-1: 移除 .Where(u => true)，改为延迟 Include",
+          "S-2: PageNumber/PageSize 添加边界校验 Math.Max/Clamp",
+          "S-3: TotalPageCount 计算提取到 PageOutput.Create 工厂方法",
+          "S-4: PageSize 添加下限 Clamp(1, 100)",
+          "S-5: RoleService.GetList 保留裸 int 参数（后续可扩展）",
+          "S-6: 移除 PostPermissions 冗余 [FromBody]",
+          "S-7: PostPermissions roleId 查询参数为合理 REST 模式",
+          "S-8: BuildTree 优化为 O(n) ToLookup 实现"
+        ]
       }
     },
     {
