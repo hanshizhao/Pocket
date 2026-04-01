@@ -106,6 +106,421 @@
             <param name="userId">用户 ID</param>
             <returns>用户信息</returns>
         </member>
+        <member name="T:Pocket.Server.Application.Equipment.Dtos.EquipmentInput">
+            <summary>
+            设备新增/编辑输入
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Equipment.Dtos.EquipmentInput.Id">
+            <summary>
+            设备 ID（编辑时传入）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Equipment.Dtos.EquipmentInput.Code">
+            <summary>
+            设备编码（唯一）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Equipment.Dtos.EquipmentInput.Name">
+            <summary>
+            设备名称（唯一）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Equipment.Dtos.EquipmentInput.Remark">
+            <summary>
+            备注
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Equipment.Dtos.EquipmentOutput">
+            <summary>
+            设备输出
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Equipment.Dtos.EquipmentOutput.Id">
+            <summary>
+            设备 ID
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Equipment.Dtos.EquipmentOutput.Code">
+            <summary>
+            设备编码
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Equipment.Dtos.EquipmentOutput.Name">
+            <summary>
+            设备名称
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Equipment.Dtos.EquipmentOutput.Remark">
+            <summary>
+            备注
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Equipment.Dtos.EquipmentOutput.CreatedTime">
+            <summary>
+            创建时间
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Equipment.Dtos.EquipmentQueryInput">
+            <summary>
+            设备查询输入（分页）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Equipment.Dtos.EquipmentQueryInput.PageNumber">
+            <summary>
+            页码（从 1 开始）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Equipment.Dtos.EquipmentQueryInput.PageSize">
+            <summary>
+            每页条数
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Equipment.Dtos.EquipmentQueryInput.Keyword">
+            <summary>
+            关键词（模糊搜索编码或名称）
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Equipment.EquipmentAppService">
+            <summary>
+            设备管理 API 服务
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Equipment.EquipmentAppService.GetList(Pocket.Server.Application.Equipment.Dtos.EquipmentQueryInput)">
+            <summary>
+            分页查询设备列表
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Equipment.EquipmentAppService.GetById(System.Int64)">
+            <summary>
+            根据 ID 获取设备
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Equipment.EquipmentAppService.GetAll">
+            <summary>
+            获取全部设备（不分页）
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Equipment.EquipmentAppService.Post(Pocket.Server.Application.Equipment.Dtos.EquipmentInput)">
+            <summary>
+            新增设备
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Equipment.EquipmentAppService.Put(Pocket.Server.Application.Equipment.Dtos.EquipmentInput)">
+            <summary>
+            编辑设备
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Equipment.EquipmentAppService.Delete(System.Int64)">
+            <summary>
+            删除设备
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Equipment.Services.EquipmentService">
+            <summary>
+            设备服务实现
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Equipment.Services.EquipmentService.GetList(Pocket.Server.Application.Equipment.Dtos.EquipmentQueryInput)">
+            <summary>
+            分页查询设备列表
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Equipment.Services.EquipmentService.GetById(System.Int64)">
+            <summary>
+            根据 ID 获取设备
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Equipment.Services.EquipmentService.GetAll">
+            <summary>
+            获取全部设备（不分页）
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Equipment.Services.EquipmentService.Create(Pocket.Server.Application.Equipment.Dtos.EquipmentInput)">
+            <summary>
+            创建设备
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Equipment.Services.EquipmentService.Update(Pocket.Server.Application.Equipment.Dtos.EquipmentInput)">
+            <summary>
+            更新设备
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Equipment.Services.EquipmentService.Delete(System.Int64)">
+            <summary>
+            删除设备（硬删除 — Equipment 实体无软删除需求，设备变动频率低且有审计日志保障）
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Equipment.Services.IEquipmentService">
+            <summary>
+            设备服务接口
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Equipment.Services.IEquipmentService.GetList(Pocket.Server.Application.Equipment.Dtos.EquipmentQueryInput)">
+            <summary>
+            分页查询设备列表
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Equipment.Services.IEquipmentService.GetById(System.Int64)">
+            <summary>
+            根据 ID 获取设备
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Equipment.Services.IEquipmentService.GetAll">
+            <summary>
+            获取全部设备（不分页）
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Equipment.Services.IEquipmentService.Create(Pocket.Server.Application.Equipment.Dtos.EquipmentInput)">
+            <summary>
+            创建设备
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Equipment.Services.IEquipmentService.Update(Pocket.Server.Application.Equipment.Dtos.EquipmentInput)">
+            <summary>
+            更新设备
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Equipment.Services.IEquipmentService.Delete(System.Int64)">
+            <summary>
+            删除设备
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Material.Dtos.MaterialInput">
+            <summary>
+            物料新增/编辑输入
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Material.Dtos.MaterialInput.Id">
+            <summary>
+            物料 ID（编辑时传入）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Material.Dtos.MaterialInput.Type">
+            <summary>
+            物料类型：1=染料, 2=助剂, 3=化学品
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Material.Dtos.MaterialInput.Code">
+            <summary>
+            物料编码（唯一）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Material.Dtos.MaterialInput.Name">
+            <summary>
+            物料名称
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Material.Dtos.MaterialInput.Origin">
+            <summary>
+            产地
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Material.Dtos.MaterialInput.Brand">
+            <summary>
+            品牌
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Material.Dtos.MaterialInput.Unit">
+            <summary>
+            单位
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Material.Dtos.MaterialInput.UnitPrice">
+            <summary>
+            单价
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Material.Dtos.MaterialInput.Remark">
+            <summary>
+            备注
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Material.Dtos.MaterialOutput">
+            <summary>
+            物料输出
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Material.Dtos.MaterialOutput.Id">
+            <summary>
+            物料 ID
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Material.Dtos.MaterialOutput.Type">
+            <summary>
+            物料类型：1=染料, 2=助剂, 3=化学品
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Material.Dtos.MaterialOutput.Code">
+            <summary>
+            物料编码
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Material.Dtos.MaterialOutput.Name">
+            <summary>
+            物料名称
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Material.Dtos.MaterialOutput.Origin">
+            <summary>
+            产地
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Material.Dtos.MaterialOutput.Brand">
+            <summary>
+            品牌
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Material.Dtos.MaterialOutput.Unit">
+            <summary>
+            单位
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Material.Dtos.MaterialOutput.UnitPrice">
+            <summary>
+            单价
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Material.Dtos.MaterialOutput.Remark">
+            <summary>
+            备注
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Material.Dtos.MaterialOutput.CreatedTime">
+            <summary>
+            创建时间
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Material.Dtos.MaterialQueryInput">
+            <summary>
+            物料查询输入（分页）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Material.Dtos.MaterialQueryInput.PageNumber">
+            <summary>
+            页码（从 1 开始）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Material.Dtos.MaterialQueryInput.PageSize">
+            <summary>
+            每页条数
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Material.Dtos.MaterialQueryInput.Keyword">
+            <summary>
+            关键词（模糊搜索编码或名称）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Material.Dtos.MaterialQueryInput.Type">
+            <summary>
+            物料类型筛选：1=染料, 2=助剂, 3=化学品，null=全部
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Material.MaterialAppService">
+            <summary>
+            物料管理 API 服务
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Material.MaterialAppService.GetList(Pocket.Server.Application.Material.Dtos.MaterialQueryInput)">
+            <summary>
+            分页查询物料列表
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Material.MaterialAppService.GetById(System.Int64)">
+            <summary>
+            根据 ID 获取物料
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Material.MaterialAppService.GetAll">
+            <summary>
+            获取全部物料（不分页）
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Material.MaterialAppService.Post(Pocket.Server.Application.Material.Dtos.MaterialInput)">
+            <summary>
+            新增物料
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Material.MaterialAppService.Put(Pocket.Server.Application.Material.Dtos.MaterialInput)">
+            <summary>
+            编辑物料
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Material.MaterialAppService.Delete(System.Int64)">
+            <summary>
+            删除物料
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Material.Services.IMaterialService">
+            <summary>
+            物料服务接口
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Material.Services.IMaterialService.GetList(Pocket.Server.Application.Material.Dtos.MaterialQueryInput)">
+            <summary>
+            分页查询物料列表
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Material.Services.IMaterialService.GetById(System.Int64)">
+            <summary>
+            根据 ID 获取物料
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Material.Services.IMaterialService.GetAll">
+            <summary>
+            获取全部物料（不分页）
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Material.Services.IMaterialService.Create(Pocket.Server.Application.Material.Dtos.MaterialInput)">
+            <summary>
+            创建物料
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Material.Services.IMaterialService.Update(Pocket.Server.Application.Material.Dtos.MaterialInput)">
+            <summary>
+            更新物料
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Material.Services.IMaterialService.Delete(System.Int64)">
+            <summary>
+            删除物料（软删除）
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Material.Services.MaterialService">
+            <summary>
+            物料服务实现
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Material.Services.MaterialService.GetList(Pocket.Server.Application.Material.Dtos.MaterialQueryInput)">
+            <summary>
+            分页查询物料列表
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Material.Services.MaterialService.GetById(System.Int64)">
+            <summary>
+            根据 ID 获取物料
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Material.Services.MaterialService.GetAll">
+            <summary>
+            获取全部物料（不分页）
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Material.Services.MaterialService.Create(Pocket.Server.Application.Material.Dtos.MaterialInput)">
+            <summary>
+            创建物料
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Material.Services.MaterialService.Update(Pocket.Server.Application.Material.Dtos.MaterialInput)">
+            <summary>
+            更新物料
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Material.Services.MaterialService.Delete(System.Int64)">
+            <summary>
+            删除物料（软删除）
+            </summary>
+        </member>
         <member name="T:Pocket.Server.Application.Permission.Dtos.PermissionOutput">
             <summary>
             权限输出（树形结构）

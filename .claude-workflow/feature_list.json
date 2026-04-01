@@ -119,18 +119,34 @@
         }
       ],
       "test_file": "tests/api-runtime/feat-012-material-equipment-services.spec.ts",
-      "status": "pending",
+      "status": "passed",
+      "completed_at": "2026-04-01T14:30:00Z",
+      "failure_info": null,
       "verification": {
-        "api_routes_checked": false,
-        "e2e_tests_created": false,
-        "e2e_tests_passed": false,
+        "api_routes_checked": true,
+        "e2e_tests_created": true,
+        "e2e_tests_passed": true,
         "api_routes": {
           "base": "/api",
           "endpoints": [
             "material/list", "material/by-id", "material/all", "material/post", "material/put", "material/delete",
             "equipment/list", "equipment/by-id", "equipment/all", "equipment/post", "equipment/put", "equipment/delete"
           ]
-        }
+        },
+        "verified_at": "2026-04-01T14:30:00Z"
+      },
+      "review": {
+        "last_review_at": "2026-04-01T14:00:00Z",
+        "reviewer": "superpowers:code-reviewer",
+        "status": "passed",
+        "issues": {
+          "critical": 0,
+          "important": 0,
+          "minor": 1
+        },
+        "minor_issues": [
+          "MaterialService 唯一性检查使用 AsQueryable(false) + 手动 !m.IsDeleted，可简化为 AsQueryable()（风格偏好，非 bug）"
+        ]
       }
     },
     {

@@ -19,6 +19,115 @@ namespace Pocket.Server.Database.Migrations.Migrations
                 .HasAnnotation("ProductVersion", "10.0.1")
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
+            modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.Equipment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("CreatedTime")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("UpdatedTime")
+                        .HasColumnType("datetime");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Equipment", (string)null);
+                });
+
+            modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.Material", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Brand")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("CreatedTime")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Origin")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Unit")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<decimal>("UnitPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("UpdatedTime")
+                        .HasColumnType("datetime");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("Material", (string)null);
+                });
+
             modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.Permission", b =>
                 {
                     b.Property<long>("Id")
@@ -76,6 +185,126 @@ namespace Pocket.Server.Database.Migrations.Migrations
                     b.ToTable("Permission", (string)null);
                 });
 
+            modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.ProcessGroup", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("CreatedTime")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("UpdatedTime")
+                        .HasColumnType("datetime");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("ProcessGroup", (string)null);
+                });
+
+            modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.ProcessMapping", b =>
+                {
+                    b.Property<long>("ProcessGroupId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ProcessNodeId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("ProcessGroupId", "ProcessNodeId");
+
+                    b.HasIndex("ProcessNodeId");
+
+                    b.ToTable("ProcessMapping", (string)null);
+                });
+
+            modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.ProcessNode", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("CreatedTime")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("UpdatedTime")
+                        .HasColumnType("datetime");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("ProcessNode", (string)null);
+                });
+
+            modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.ProcessNodeEquipment", b =>
+                {
+                    b.Property<long>("ProcessNodeId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("EquipmentId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("ProcessNodeId", "EquipmentId");
+
+                    b.HasIndex("EquipmentId");
+
+                    b.ToTable("ProcessNodeEquipment", (string)null);
+                });
+
             modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.Role", b =>
                 {
                     b.Property<long>("Id")
@@ -131,6 +360,47 @@ namespace Pocket.Server.Database.Migrations.Migrations
                     b.HasIndex("PermissionId");
 
                     b.ToTable("RolePermission", (string)null);
+                });
+
+            modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.SystemParameter", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("CreatedTime")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("UpdatedTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("Value")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.ToTable("SystemParameter", (string)null);
                 });
 
             modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.User", b =>
@@ -191,6 +461,42 @@ namespace Pocket.Server.Database.Migrations.Migrations
                     b.ToTable("User", (string)null);
                 });
 
+            modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.WeighingBinConfig", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("BinNumber")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("CreatedTime")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("UpdatedTime")
+                        .HasColumnType("datetime");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BinNumber")
+                        .IsUnique();
+
+                    b.ToTable("WeighingBinConfig", (string)null);
+                });
+
             modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.Permission", b =>
                 {
                     b.HasOne("Pocket.Server.EntityFramework.Core.Entities.Permission", "Parent")
@@ -199,6 +505,44 @@ namespace Pocket.Server.Database.Migrations.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Parent");
+                });
+
+            modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.ProcessMapping", b =>
+                {
+                    b.HasOne("Pocket.Server.EntityFramework.Core.Entities.ProcessGroup", "ProcessGroup")
+                        .WithMany("ProcessMappings")
+                        .HasForeignKey("ProcessGroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Pocket.Server.EntityFramework.Core.Entities.ProcessNode", "ProcessNode")
+                        .WithMany("ProcessMappings")
+                        .HasForeignKey("ProcessNodeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ProcessGroup");
+
+                    b.Navigation("ProcessNode");
+                });
+
+            modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.ProcessNodeEquipment", b =>
+                {
+                    b.HasOne("Pocket.Server.EntityFramework.Core.Entities.Equipment", "Equipment")
+                        .WithMany()
+                        .HasForeignKey("EquipmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Pocket.Server.EntityFramework.Core.Entities.ProcessNode", "ProcessNode")
+                        .WithMany("NodeEquipments")
+                        .HasForeignKey("ProcessNodeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Equipment");
+
+                    b.Navigation("ProcessNode");
                 });
 
             modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.RolePermission", b =>
@@ -233,6 +577,18 @@ namespace Pocket.Server.Database.Migrations.Migrations
             modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.Permission", b =>
                 {
                     b.Navigation("Children");
+                });
+
+            modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.ProcessGroup", b =>
+                {
+                    b.Navigation("ProcessMappings");
+                });
+
+            modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.ProcessNode", b =>
+                {
+                    b.Navigation("NodeEquipments");
+
+                    b.Navigation("ProcessMappings");
                 });
 
             modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.Role", b =>
