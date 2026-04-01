@@ -266,6 +266,7 @@
       "category": "后端",
       "priority": "high",
       "test_type": "api_runtime",
+      "status": "passed",
       "description": "后端服务 — AuthService（登录 + JWT 签发）+ JwtHandler 实现",
       "acceptance_criteria": [
         "IAuthService 接口 + AuthService 实现已创建",
@@ -316,16 +317,44 @@
         }
       ],
       "test_file": "tests/api-runtime/feat-004-auth-service.spec.ts",
-      "status": "pending",
+      "review": {
+        "last_review_at": "2026-04-01T17:00:00Z",
+        "reviewer": "superpowers:code-reviewer",
+        "status": "passed",
+        "issues": {
+          "critical": 0,
+          "important": 4,
+          "minor": 5
+        },
+        "fixed": {
+          "critical": 0,
+          "important": 4
+        },
+        "important_issues": [
+          "I-1: 登录时序攻击漏洞已修复（用户不存在时仍调用BCrypt）",
+          "I-2: LoginInput 已添加 [Required]/[MaxLength] 验证注解",
+          "I-3: GetCurrentUser 已添加用户禁用状态检查",
+          "I-4: AuthService 已从 ITransient 改为 IScoped"
+        ],
+        "minor_issues": [
+          "S-1: GetCurrentUser 返回的 LoginOutput.Token 为 null，建议后续拆分 DTO",
+          "S-2: JwtHandler.cs 存在未使用的 using 语句（System.Linq, System.Security.Claims 等）",
+          "S-3: JWT claim 键 'UserId' 在3个文件中重复，建议提取为常量",
+          "S-4: 测试文件假设 camelCase JSON，需确认 Furion 序列化配置",
+          "S-5: AuthService 命名空间与目录结构不完全一致"
+        ]
+      },
       "verification": {
-        "api_routes_checked": false,
-        "e2e_tests_created": false,
-        "e2e_tests_passed": false,
+        "api_routes_checked": true,
+        "e2e_tests_created": true,
+        "e2e_tests_passed": true,
+        "verified_at": "2026-04-01T14:25:00Z",
         "api_routes": {
           "base": "/api/auth",
-          "endpoints": ["login", "get-current-user"]
+          "endpoints": ["login", "current-user"]
         }
-      }
+      },
+      "completed_at": "2026-04-01T14:25:00Z"
     },
     {
       "id": "FEAT-005",

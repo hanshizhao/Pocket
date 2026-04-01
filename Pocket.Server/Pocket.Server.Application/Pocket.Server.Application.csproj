@@ -21,6 +21,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Pocket.Server.Core\Pocket.Server.Core.csproj" />
+		<ProjectReference Include="..\Pocket.Server.EntityFramework.Core\Pocket.Server.EntityFramework.Core.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>

@@ -4,6 +4,24 @@
         <name>Pocket.Server.Application</name>
     </assembly>
     <members>
+        <member name="T:Pocket.Server.Application.AuthAppService">
+            <summary>
+            认证 API 服务
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.AuthAppService.Login(Pocket.Server.Application.Auth.Dtos.LoginInput)">
+            <summary>
+            用户登录
+            </summary>
+            <param name="input">登录输入</param>
+            <returns>登录输出（含 Token）</returns>
+        </member>
+        <member name="M:Pocket.Server.Application.AuthAppService.GetCurrentUser">
+            <summary>
+            获取当前登录用户信息
+            </summary>
+            <returns>用户信息</returns>
+        </member>
         <member name="T:Pocket.Server.Application.Auth.Dtos.LoginInput">
             <summary>
             登录输入
@@ -53,6 +71,40 @@
             <summary>
             角色编码
             </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.AuthService">
+            <summary>
+            认证服务实现
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.AuthService.Login(Pocket.Server.Application.Auth.Dtos.LoginInput)">
+            <summary>
+            用户登录 — 验证密码并签发 JWT
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.AuthService.GetCurrentUser(System.Int64)">
+            <summary>
+            获取当前登录用户信息
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.IAuthService">
+            <summary>
+            认证服务接口
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.IAuthService.Login(Pocket.Server.Application.Auth.Dtos.LoginInput)">
+            <summary>
+            用户登录
+            </summary>
+            <param name="input">登录输入</param>
+            <returns>登录输出（含 Token）</returns>
+        </member>
+        <member name="M:Pocket.Server.Application.IAuthService.GetCurrentUser(System.Int64)">
+            <summary>
+            获取当前登录用户信息
+            </summary>
+            <param name="userId">用户 ID</param>
+            <returns>用户信息</returns>
         </member>
         <member name="T:Pocket.Server.Application.Permission.Dtos.PermissionOutput">
             <summary>
