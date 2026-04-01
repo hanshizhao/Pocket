@@ -4,3 +4,16 @@
 # 配置文件
 Pocket.Server/**/appsettings.Development.json
 Pocket.Server/**/appsettings.Production.json
+
+# Build outputs
+Pocket.Vue/.next/
+Pocket.Vue/out/
+Pocket.Vue/build/
+Pocket.Vue/dist/
+Pocket.Server/**/bin/
+Pocket.Server/**/obj/
+Pocket.Server/**/obj/
+
+# workflow
+.claude-workflow/
+workflow-auto.sh

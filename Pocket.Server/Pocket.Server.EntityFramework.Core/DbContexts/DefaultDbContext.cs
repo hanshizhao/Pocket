@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Pocket.Server.EntityFramework.Core;
 
-[AppDbContext("Pocket.Server", DbProvider.Sqlite)]
+[AppDbContext("Pocket.Server", DbProvider.MySql)]
 public class DefaultDbContext : AppDbContext<DefaultDbContext>
 {
     public DefaultDbContext(DbContextOptions<DefaultDbContext> options) : base(options)
