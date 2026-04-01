@@ -370,11 +370,35 @@
         }
       ],
       "test_file": "tests/e2e/feat-015-frontend-material-equipment.spec.ts",
-      "status": "pending",
+      "status": "passed",
+      "completed_at": "2026-04-01T19:00:00Z",
+      "failure_info": null,
+      "review": {
+        "last_review_at": "2026-04-01T18:00:00Z",
+        "reviewer": "superpowers:code-reviewer",
+        "status": "passed",
+        "issues": {
+          "critical": 0,
+          "important": 0,
+          "minor": 3
+        },
+        "minor_issues": [
+          "M-1: formRef 声明但未编程使用（与项目现有模式一致，保留）",
+          "M-3: :row-key=\"'id'\" 字符串绑定（与项目现有模式一致，保留）",
+          "M-5: remark 类型前后一致（无实际问题）"
+        ],
+        "fixed_in_review": [
+          "I-1: MaterialForm.unitPrice 从 optional 改为 required（匹配后端非空 decimal）",
+          "I-2: delete API 从模板字符串拼接改为 params 对象传参",
+          "M-2: MATERIAL_TYPES 提取到 materialModel.ts 导出复用",
+          "M-4: E2E 测试 loginAndNavigate 参数类型从 any 改为 Page；搜索断言从 >=0 改为可见性行检查"
+        ]
+      },
       "verification": {
-        "api_routes_checked": false,
-        "e2e_tests_created": false,
-        "e2e_tests_passed": false,
+        "api_routes_checked": true,
+        "e2e_tests_created": true,
+        "e2e_tests_passed": true,
+        "verified_at": "2026-04-01T19:00:00Z",
         "required_tests": [
           "material_page_access",
           "material_data_load",
@@ -386,7 +410,9 @@
           "equipment_data_load",
           "equipment_create",
           "equipment_edit",
-          "equipment_delete"
+          "equipment_delete",
+          "sidebar_menu",
+          "api_connectivity"
         ]
       }
     },
