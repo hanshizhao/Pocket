@@ -4,6 +4,166 @@
         <name>Pocket.Server.Application</name>
     </assembly>
     <members>
+        <member name="T:Pocket.Server.Application.Auth.Dtos.LoginInput">
+            <summary>
+            登录输入
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Auth.Dtos.LoginInput.Username">
+            <summary>
+            用户名
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Auth.Dtos.LoginInput.Password">
+            <summary>
+            密码
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Auth.Dtos.LoginOutput">
+            <summary>
+            登录输出
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Auth.Dtos.LoginOutput.Token">
+            <summary>
+            JWT Token
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Auth.Dtos.LoginOutput.UserId">
+            <summary>
+            用户 ID
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Auth.Dtos.LoginOutput.Username">
+            <summary>
+            用户名
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Auth.Dtos.LoginOutput.RealName">
+            <summary>
+            真实姓名
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Auth.Dtos.LoginOutput.Department">
+            <summary>
+            部门
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Auth.Dtos.LoginOutput.RoleCode">
+            <summary>
+            角色编码
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Permission.Dtos.PermissionOutput">
+            <summary>
+            权限输出（树形结构）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Permission.Dtos.PermissionOutput.Id">
+            <summary>
+            权限 ID
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Permission.Dtos.PermissionOutput.ParentId">
+            <summary>
+            父级权限 ID
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Permission.Dtos.PermissionOutput.Name">
+            <summary>
+            权限名称
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Permission.Dtos.PermissionOutput.Code">
+            <summary>
+            权限编码
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Permission.Dtos.PermissionOutput.Type">
+            <summary>
+            类型：1=菜单，2=按钮
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Permission.Dtos.PermissionOutput.Path">
+            <summary>
+            路由路径
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Permission.Dtos.PermissionOutput.Icon">
+            <summary>
+            图标
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Permission.Dtos.PermissionOutput.Sort">
+            <summary>
+            排序
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Permission.Dtos.PermissionOutput.Children">
+            <summary>
+            子级权限列表
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Role.Dtos.RoleInput">
+            <summary>
+            角色新增/编辑输入
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Role.Dtos.RoleInput.Id">
+            <summary>
+            角色 ID（编辑时传入）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Role.Dtos.RoleInput.Name">
+            <summary>
+            角色名称
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Role.Dtos.RoleInput.Code">
+            <summary>
+            角色编码
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Role.Dtos.RoleInput.Description">
+            <summary>
+            角色描述
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Role.Dtos.RoleInput.PermissionIds">
+            <summary>
+            权限 ID 列表
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Role.Dtos.RoleOutput">
+            <summary>
+            角色输出
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Role.Dtos.RoleOutput.Id">
+            <summary>
+            角色 ID
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Role.Dtos.RoleOutput.Name">
+            <summary>
+            角色名称
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Role.Dtos.RoleOutput.Code">
+            <summary>
+            角色编码
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Role.Dtos.RoleOutput.Description">
+            <summary>
+            角色描述
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Role.Dtos.RoleOutput.CreatedTime">
+            <summary>
+            创建时间
+            </summary>
+        </member>
         <member name="T:Pocket.Server.Application.SystemAppService">
             <summary>
             系统服务接口
@@ -14,6 +174,136 @@
             获取系统描述
             </summary>
             <returns></returns>
+        </member>
+        <member name="T:Pocket.Server.Application.User.Dtos.UserInput">
+            <summary>
+            用户新增/编辑输入
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.User.Dtos.UserInput.Id">
+            <summary>
+            用户 ID（编辑时传入）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.User.Dtos.UserInput.Username">
+            <summary>
+            用户名
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.User.Dtos.UserInput.Password">
+            <summary>
+            密码（新增时必填，编辑时留空不修改）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.User.Dtos.UserInput.RealName">
+            <summary>
+            真实姓名
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.User.Dtos.UserInput.Phone">
+            <summary>
+            手机号
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.User.Dtos.UserInput.Department">
+            <summary>
+            部门
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.User.Dtos.UserInput.RoleId">
+            <summary>
+            角色 ID
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.User.Dtos.UserInput.Status">
+            <summary>
+            状态：1=启用，0=禁用
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.User.Dtos.UserOutput">
+            <summary>
+            用户输出
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.User.Dtos.UserOutput.Id">
+            <summary>
+            用户 ID
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.User.Dtos.UserOutput.Username">
+            <summary>
+            用户名
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.User.Dtos.UserOutput.RealName">
+            <summary>
+            真实姓名
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.User.Dtos.UserOutput.Phone">
+            <summary>
+            手机号
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.User.Dtos.UserOutput.Department">
+            <summary>
+            部门
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.User.Dtos.UserOutput.RoleId">
+            <summary>
+            角色 ID
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.User.Dtos.UserOutput.RoleName">
+            <summary>
+            角色名称
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.User.Dtos.UserOutput.Status">
+            <summary>
+            状态：1=启用，0=禁用
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.User.Dtos.UserOutput.CreatedTime">
+            <summary>
+            创建时间
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.User.Dtos.UserQueryInput">
+            <summary>
+            用户查询输入（分页）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.User.Dtos.UserQueryInput.PageNumber">
+            <summary>
+            页码（从 1 开始）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.User.Dtos.UserQueryInput.PageSize">
+            <summary>
+            每页条数
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.User.Dtos.UserQueryInput.Username">
+            <summary>
+            用户名（模糊搜索）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.User.Dtos.UserQueryInput.RealName">
+            <summary>
+            真实姓名（模糊搜索）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.User.Dtos.UserQueryInput.Department">
+            <summary>
+            部门（模糊搜索）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.User.Dtos.UserQueryInput.Status">
+            <summary>
+            状态筛选：1=启用，0=禁用，null=全部
+            </summary>
         </member>
     </members>
 </doc>

@@ -145,12 +145,38 @@
         }
       ],
       "test_file": "tests/static/feat-002-entities.spec.ts",
-      "status": "pending",
+      "status": "passed",
       "verification": {
         "api_routes_checked": false,
-        "e2e_tests_created": false,
-        "e2e_tests_passed": false
-      }
+        "e2e_tests_created": true,
+        "e2e_tests_passed": true,
+        "verified_at": "2026-04-01T14:00:00Z"
+      },
+      "review": {
+        "last_review_at": "2026-04-01T13:00:00Z",
+        "reviewer": "superpowers:code-reviewer",
+        "status": "passed",
+        "issues": {
+          "critical": 0,
+          "important": 3,
+          "minor": 3
+        },
+        "fixed": {
+          "critical": 0,
+          "important": 0
+        },
+        "important_issues": [
+          "I-1: RolePermission 外键关系配置分散在 RolePermissionConfig 和 RoleConfig 中，建议统一到一处",
+          "I-2: 实体字符串属性未标注可空引用类型（需确认项目 NRT 设置）",
+          "I-3: User.Status 使用魔法数字，建议后续引入枚举或常量"
+        ],
+        "minor_issues": [
+          "S-1: RolePermission 联结表未继承 BaseEntity，如需审计追踪需后续扩展",
+          "S-2: 集合导航属性建议初始化为 = [] 防止 null 引用",
+          "S-3: plan 中 HasQueryFilter 未实现，属于有益遗漏，后续服务层按需添加"
+        ]
+      },
+      "completed_at": "2026-04-01T14:00:00Z"
     },
     {
       "id": "FEAT-003",
@@ -200,12 +226,39 @@
         }
       ],
       "test_file": "tests/static/feat-003-dtos.spec.ts",
-      "status": "pending",
+      "status": "passed",
       "verification": {
         "api_routes_checked": false,
-        "e2e_tests_created": false,
-        "e2e_tests_passed": false
-      }
+        "e2e_tests_created": true,
+        "e2e_tests_passed": true,
+        "verified_at": "2026-04-01T16:00:00Z"
+      },
+      "review": {
+        "last_review_at": "2026-04-01T15:00:00Z",
+        "reviewer": "superpowers:code-reviewer",
+        "status": "passed",
+        "issues": {
+          "critical": 0,
+          "important": 3,
+          "minor": 4
+        },
+        "fixed": {
+          "critical": 0,
+          "important": 0
+        },
+        "important_issues": [
+          "I-1: DTO 字符串属性缺少可空引用类型注解（与 FEAT-002 I-2 同源，项目未启用 NRT）",
+          "I-2: LoginInput 缺少数据验证注解 [Required]/[MaxLength]，需在 FEAT-004 AuthService 中补全",
+          "I-3: UserQueryInput.PageSize 无上限约束，服务层需强制 cap"
+        ],
+        "minor_issues": [
+          "S-1: DTO 类建议添加 sealed 关键字",
+          "S-2: Status/Type 使用魔法数字，与实体层一致但建议后续引入枚举",
+          "S-3: RoleOutput 后续可考虑添加 PermissionIds 字段以支持前端编辑",
+          "S-4: List<long> 依赖 ImplicitUsings，当前可行"
+        ]
+      },
+      "completed_at": "2026-04-01T16:00:00Z"
     },
     {
       "id": "FEAT-004",
