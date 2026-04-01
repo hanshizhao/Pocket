@@ -17,3 +17,7 @@ Pocket.Server/**/obj/
 # workflow
 .claude-workflow/
 workflow-auto.sh
+
+# Test infrastructure
+node_modules/
+test-results/

@@ -4,5 +4,20 @@
         <name>Pocket.Server.Core</name>
     </assembly>
     <members>
+        <member name="T:Pocket.Server.Core.Entities.BaseEntity">
+            <summary>
+            审计基类，提供创建人/更新人追踪
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Core.Entities.BaseEntity.CreatedBy">
+            <summary>
+            创建人 ID
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Core.Entities.BaseEntity.UpdatedBy">
+            <summary>
+            更新人 ID
+            </summary>
+        </member>
     </members>
 </doc>

@@ -1,0 +1,28 @@
+{
+  "name": "pocket",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hanshizhao/Pocket.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/hanshizhao/Pocket/issues"
+  },
+  "homepage": "https://github.com/hanshizhao/Pocket#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.59.0"
+  }
+}
