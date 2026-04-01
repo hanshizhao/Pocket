@@ -34,7 +34,9 @@ namespace Pocket.Server.Database.Migrations.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<DateTimeOffset>("CreatedTime")
-                        .HasColumnType("datetime");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                     b.Property<string>("Icon")
                         .HasMaxLength(100)
@@ -89,7 +91,9 @@ namespace Pocket.Server.Database.Migrations.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<DateTimeOffset>("CreatedTime")
-                        .HasColumnType("datetime");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                     b.Property<string>("Description")
                         .HasMaxLength(200)
@@ -139,7 +143,9 @@ namespace Pocket.Server.Database.Migrations.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<DateTimeOffset>("CreatedTime")
-                        .HasColumnType("datetime");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                     b.Property<string>("Department")
                         .HasMaxLength(100)

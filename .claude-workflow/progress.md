@@ -10,7 +10,7 @@
 
 | ID | 描述 | 类别 | 状态 | 测试类型 |
 |----|------|------|------|----------|
-| FEAT-011 | Material/Equipment/Process/SystemParameter 实体 | 后端 | pending | static |
+| FEAT-011 | Material/Equipment/Process/SystemParameter 实体 | 后端 | passed | static |
 | FEAT-012 | MaterialService/EquipmentService CRUD | 后端 | pending | api_runtime |
 | FEAT-013 | ProcessService + SystemConfigService | 后端 | pending | api_runtime |
 | FEAT-014 | 数据库迁移 + 种子数据 | 后端 | pending | api_runtime |
@@ -29,13 +29,13 @@ FEAT-011 → FEAT-012 → FEAT-013 → FEAT-014
 ## 统计
 
 - **总功能数**: 7
-- **已完成**: 0
+- **已完成**: 1 (FEAT-011)
 - **进行中**: 0
-- **待开始**: 7 (FEAT-011~017)
+- **待开始**: 6 (FEAT-012~017)
 - **后端任务**: 4 (FEAT-011~014)
 - **前端任务**: 2 (FEAT-015~016)
 - **集成测试**: 1 (FEAT-017)
 
 ## 更新日志
 
-- **2026-04-01**: 初始化模块功能清单（FEAT-011~017）
+- **2026-04-01**: FEAT-011 验证通过（11/11 static tests passed），修复了 dotnet build 输出断言误判
