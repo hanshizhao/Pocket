@@ -73,6 +73,15 @@ public class RoleAppService : IDynamicApiController
     }
 
     /// <summary>
+    /// 获取角色权限 ID 列表
+    /// </summary>
+    [Authorize]
+    public List<long> GetPermissions([FromQuery] long roleId)
+    {
+        return _roleService.GetPermissions(roleId);
+    }
+
+    /// <summary>
     /// 设置角色权限
     /// </summary>
     [Authorize]

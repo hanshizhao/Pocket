@@ -15,7 +15,7 @@
 | FEAT-003 | 认证和用户管理 DTO | 后端 | passed | static |
 | FEAT-004 | AuthService 登录 + JWT 签发 | 后端 | passed | api_runtime |
 | FEAT-005 | UserService/RoleService/PermissionService CRUD | 后端 | passed | api_runtime |
-| FEAT-006 | 种子数据 SeedDataService | 后端 | pending | api_runtime |
+| FEAT-006 | 种子数据 SeedDataService | 后端 | passed | api_runtime |
 | FEAT-007 | 数据库迁移 + Swagger 验证 | 后端 | pending | api_runtime |
 | FEAT-008 | 前端认证 API + Store 对接 | 前端 | pending | e2e |
 | FEAT-009 | 用户管理 + 角色管理页面 | 前端 | pending | e2e |
@@ -32,9 +32,9 @@ FEAT-001 → FEAT-002 → FEAT-003 → FEAT-004 → FEAT-005 → FEAT-006 → FE
 ## 统计
 
 - **总功能数**: 10
-- **已完成**: 5 (FEAT-001~005)
+- **已完成**: 6 (FEAT-001~006)
 - **进行中**: 0
-- **待开始**: 5 (FEAT-006~010)
+- **待开始**: 4 (FEAT-007~010)
 - **后端任务**: 7 (FEAT-001~007)
 - **前端任务**: 2 (FEAT-008~009)
 - **集成测试**: 1 (FEAT-010)
@@ -48,3 +48,6 @@ FEAT-001 → FEAT-002 → FEAT-003 → FEAT-004 → FEAT-005 → FEAT-006 → FE
 - **2026-04-01**: FEAT-005 开始 — PageOutput + UserService/RoleService/PermissionService CRUD + AppServices，代码已实现，测试文件已创建，待 review
 - **2026-04-01**: FEAT-005 review 完成 — 3C+7I+8M 全部修复（3 Critical 安全+验证, 6/7 Important 事务+优化, 8 Minor），I-7 RBAC 为已知功能不足后续补充，待 verify
 - **2026-04-01**: FEAT-005 完成（passed）— 15/15 API 测试通过，修复 Furion 路由（添加 [HttpPost/Put/Delete] 显式属性 + [FromQuery]），修复测试（Furion 统一响应包装）
+- **2026-04-01**: FEAT-006 开始 — SeedDataService 创建（25 Permission + 7 Role + AdminUser），IScoped + DefaultDbContext for RolePermission，Status=1 修正，Startup.cs 替换临时种子代码，测试文件已创建，待 review
+- **2026-04-01**: FEAT-006 review 完成 — 0C+2I+4S，2I 已修复（事务包裹 + magic number 常量化），4S 记录待后续处理，待 verify
+- **2026-04-01**: FEAT-006 完成（passed）— 6/6 API 测试通过，修复 SeedAdminUser 缺少 SaveChanges 导致 admin 用户未持久化，新增 GetPermissions API

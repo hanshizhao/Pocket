@@ -201,6 +201,17 @@ public class RoleService : IRoleService, IScoped
     }
 
     /// <summary>
+    /// 获取角色权限 ID 列表
+    /// </summary>
+    public List<long> GetPermissions(long roleId)
+    {
+        return _dbContext.Set<RolePermissionEntity>()
+            .Where(rp => rp.RoleId == roleId)
+            .Select(rp => rp.PermissionId)
+            .ToList();
+    }
+
+    /// <summary>
     /// 设置角色权限
     /// </summary>
     public void SetPermissions(long roleId, List<long> permissionIds)

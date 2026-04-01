@@ -301,6 +301,11 @@
             删除角色
             </summary>
         </member>
+        <member name="M:Pocket.Server.Application.RoleAppService.GetPermissions(System.Int64)">
+            <summary>
+            获取角色权限 ID 列表
+            </summary>
+        </member>
         <member name="M:Pocket.Server.Application.RoleAppService.PostPermissions(System.Int64,System.Collections.Generic.List{System.Int64})">
             <summary>
             设置角色权限
@@ -339,6 +344,11 @@
         <member name="M:Pocket.Server.Application.IRoleService.Delete(System.Int64)">
             <summary>
             删除角色
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.IRoleService.GetPermissions(System.Int64)">
+            <summary>
+            获取角色权限 ID 列表
             </summary>
         </member>
         <member name="M:Pocket.Server.Application.IRoleService.SetPermissions(System.Int64,System.Collections.Generic.List{System.Int64})">
@@ -381,9 +391,19 @@
             删除角色
             </summary>
         </member>
+        <member name="M:Pocket.Server.Application.RoleService.GetPermissions(System.Int64)">
+            <summary>
+            获取角色权限 ID 列表
+            </summary>
+        </member>
         <member name="M:Pocket.Server.Application.RoleService.SetPermissions(System.Int64,System.Collections.Generic.List{System.Int64})">
             <summary>
             设置角色权限
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Seed.SeedDataService">
+            <summary>
+            种子数据服务 — 按依赖顺序初始化 Permission → Role → RolePermission → User
             </summary>
         </member>
         <member name="T:Pocket.Server.Application.SystemAppService">

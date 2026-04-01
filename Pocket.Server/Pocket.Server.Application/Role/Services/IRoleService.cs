@@ -39,6 +39,11 @@ public interface IRoleService
     void Delete(long id);
 
     /// <summary>
+    /// 获取角色权限 ID 列表
+    /// </summary>
+    List<long> GetPermissions(long roleId);
+
+    /// <summary>
     /// 设置角色权限
     /// </summary>
     void SetPermissions(long roleId, List<long> permissionIds);

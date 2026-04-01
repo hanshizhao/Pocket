@@ -24,7 +24,7 @@ public class Permission : BaseEntity
     public string Code { get; set; }
 
     /// <summary>
-    /// 类型：1=菜单，2=按钮
+    /// 类型：1=目录，2=菜单，3=按钮
     /// </summary>
     public int Type { get; set; }
 
