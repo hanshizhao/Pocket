@@ -1218,7 +1218,7 @@
         </member>
         <member name="T:Pocket.Server.Application.Seed.SeedDataService">
             <summary>
-            种子数据服务 — 按依赖顺序初始化 Permission → Role → RolePermission → User
+            种子数据服务 — 按依赖顺序初始化 Permission → Role → RolePermission → User → SystemConfig
             </summary>
         </member>
         <member name="T:Pocket.Server.Application.SystemConfig.Dtos.SystemParameterOutput">
@@ -1348,7 +1348,7 @@
         </member>
         <member name="M:Pocket.Server.Application.SystemConfig.Services.SystemConfigService.SeedDefaults">
             <summary>
-            初始化种子数据（系统参数 + 称量槽配置）
+            初始化种子数据（系统参数 + 称量槽配置）— 按具体 Key/BinNumber 幂等检查
             </summary>
         </member>
         <member name="T:Pocket.Server.Application.SystemConfig.SystemConfigAppService">

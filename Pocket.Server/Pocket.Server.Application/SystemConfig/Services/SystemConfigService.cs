@@ -1,4 +1,6 @@
+using Microsoft.Extensions.Logging;
 using Pocket.Server.Application.SystemConfig.Dtos;
+using Pocket.Server.EntityFramework.Core;
 using SystemParameterEntity = Pocket.Server.EntityFramework.Core.Entities.SystemParameter;
 using WeighingBinConfigEntity = Pocket.Server.EntityFramework.Core.Entities.WeighingBinConfig;
 
@@ -11,13 +13,19 @@ public class SystemConfigService : ISystemConfigService, IScoped
 {
     private readonly IRepository<SystemParameterEntity> _parameterRepository;
     private readonly IRepository<WeighingBinConfigEntity> _binRepository;
+    private readonly DefaultDbContext _dbContext;
+    private readonly ILogger<SystemConfigService> _logger;
 
     public SystemConfigService(
         IRepository<SystemParameterEntity> parameterRepository,
-        IRepository<WeighingBinConfigEntity> binRepository)
+        IRepository<WeighingBinConfigEntity> binRepository,
+        DefaultDbContext dbContext,
+        ILogger<SystemConfigService> logger)
     {
         _parameterRepository = parameterRepository;
         _binRepository = binRepository;
+        _dbContext = dbContext;
+        _logger = logger;
     }
 
     /// <summary>
@@ -88,12 +96,12 @@ public class SystemConfigService : ISystemConfigService, IScoped
     }
 
     /// <summary>
-    /// 初始化种子数据（系统参数 + 称量槽配置）
+    /// 初始化种子数据（系统参数 + 称量槽配置）— 按具体 Key/BinNumber 幂等检查
     /// </summary>
     public void SeedDefaults()
     {
-        // 初始化系统参数（如果不存在）
-        if (!_parameterRepository.AsQueryable().Any())
+        // 按具体 Key 检查，支持增量种子
+        if (!_parameterRepository.AsQueryable().Any(p => p.Key == "MaxWeighingCapacity"))
         {
             _parameterRepository.Insert(new SystemParameterEntity
             {
@@ -101,23 +109,22 @@ public class SystemConfigService : ISystemConfigService, IScoped
                 Value = "50",
                 Description = "最大称量容量(kg)"
             });
+            _logger.LogInformation("种子数据：已插入系统参数 MaxWeighingCapacity");
         }
 
-        // 初始化称量槽配置（如果不存在）
-        if (!_binRepository.AsQueryable().Any())
-        {
-            var defaultBins = new[]
-            {
-                new WeighingBinConfigEntity { BinNumber = 1, Name = "助剂1" },
-                new WeighingBinConfigEntity { BinNumber = 2, Name = "助剂2" },
-                new WeighingBinConfigEntity { BinNumber = 3, Name = "助剂3" },
-                new WeighingBinConfigEntity { BinNumber = 4, Name = "助剂4" },
-                new WeighingBinConfigEntity { BinNumber = 5, Name = "助剂5" },
-                new WeighingBinConfigEntity { BinNumber = 6, Name = "助剂6" }
-            };
+        // 按具体 BinNumber 检查，支持部分恢复
+        var existingBins = _binRepository.AsQueryable().Select(b => b.BinNumber).ToHashSet();
+        var missingBins = Enumerable.Range(1, 6)
+            .Where(n => !existingBins.Contains(n))
+            .Select(n => new WeighingBinConfigEntity { BinNumber = n, Name = $"助剂{n}" })
+            .ToList();
 
-            foreach (var bin in defaultBins)
+        if (missingBins.Count > 0)
+        {
+            foreach (var bin in missingBins)
                 _binRepository.Insert(bin);
+            _dbContext.SaveChanges();
+            _logger.LogInformation("种子数据：已插入 {Count} 个称量槽配置", missingBins.Count);
         }
     }
 }

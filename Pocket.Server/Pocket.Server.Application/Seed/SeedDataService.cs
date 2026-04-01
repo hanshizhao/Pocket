@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Pocket.Server.Application.SystemConfig.Services;
 using Pocket.Server.EntityFramework.Core;
 using RoleEntity = Pocket.Server.EntityFramework.Core.Entities.Role;
 using UserEntity = Pocket.Server.EntityFramework.Core.Entities.User;
@@ -8,7 +9,7 @@ using RolePermissionEntity = Pocket.Server.EntityFramework.Core.Entities.RolePer
 namespace Pocket.Server.Application.Seed;
 
 /// <summary>
-/// 种子数据服务 — 按依赖顺序初始化 Permission → Role → RolePermission → User
+/// 种子数据服务 — 按依赖顺序初始化 Permission → Role → RolePermission → User → SystemConfig
 /// </summary>
 public class SeedDataService : IScoped
 {
@@ -16,6 +17,7 @@ public class SeedDataService : IScoped
     private readonly IRepository<UserEntity> _userRepo;
     private readonly IRepository<PermissionEntity> _permRepo;
     private readonly DefaultDbContext _dbContext;
+    private readonly ISystemConfigService _systemConfigService;
     private readonly ILogger<SeedDataService> _logger;
 
     private const long AdminRoleId = 101;
@@ -26,12 +28,14 @@ public class SeedDataService : IScoped
         IRepository<UserEntity> userRepo,
         IRepository<PermissionEntity> permRepo,
         DefaultDbContext dbContext,
+        ISystemConfigService systemConfigService,
         ILogger<SeedDataService> logger)
     {
         _roleRepo = roleRepo;
         _userRepo = userRepo;
         _permRepo = permRepo;
         _dbContext = dbContext;
+        _systemConfigService = systemConfigService;
         _logger = logger;
     }
 
@@ -42,6 +46,7 @@ public class SeedDataService : IScoped
             SeedPermissions();
             SeedRoles();
             SeedAdminUser();
+            SeedSystemConfig();
             _logger.LogInformation("种子数据初始化完成");
         }
         catch (Exception ex)
@@ -151,5 +156,10 @@ public class SeedDataService : IScoped
             Status = 1  // 1=启用
         });
         _dbContext.SaveChanges();
+    }
+
+    private void SeedSystemConfig()
+    {
+        _systemConfigService.SeedDefaults();
     }
 }
