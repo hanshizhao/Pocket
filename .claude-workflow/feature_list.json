@@ -129,23 +129,39 @@
         }
       ],
       "test_file": "tests/api-runtime/feat-019-offer-service.spec.ts",
-      "status": "pending",
+      "status": "passed",
       "failure_info": null,
       "verification": {
         "api_routes_checked": true,
-        "e2e_tests_created": false,
-        "e2e_tests_passed": false,
+        "e2e_tests_created": true,
+        "e2e_tests_passed": true,
         "api_routes": {
           "base": "/api/offer",
           "endpoints": [
             "post",
-            "get-list",
-            "get-by-id",
+            "list",
+            "by-id",
             "lab-price",
             "saler-price",
             "tech-review",
             "saler-review",
             "boss-review"
+          ]
+        },
+        "review": {
+          "last_review_at": "2026-04-02T11:00:00Z",
+          "reviewer": "superpowers:code-reviewer",
+          "status": "passed",
+          "issues": {
+            "critical": 0,
+            "important": 3,
+            "minor": 2
+          },
+          "fixed_issues": [
+            "Added input validation in Create (OrderNo, CustomerName, Items) — consistent with MaterialService pattern (Important)",
+            "Added duplicate OrderNo check before insert with user-friendly error (Important)",
+            "Consolidated UpdateLabPrices/UpdateSalerPrices into UpdateItemPrices with Action delegate (Minor)",
+            "Added XML doc comments to OfferService and OfferAppService (Minor)"
           ]
         }
       }

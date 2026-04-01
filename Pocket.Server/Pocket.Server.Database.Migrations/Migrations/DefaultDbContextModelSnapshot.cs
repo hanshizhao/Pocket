@@ -128,6 +128,210 @@ namespace Pocket.Server.Database.Migrations.Migrations
                     b.ToTable("Material", (string)null);
                 });
 
+            modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.Offer", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("BossReviewTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("BossReviewUser")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<long?>("BossReviewUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Breadth")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("CreatedTime")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<string>("CustomerName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<DateTimeOffset?>("LabPriceTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("LabPriceUser")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<long?>("LabPriceUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("LightSource")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("OrderNo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("Remark")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
+                    b.Property<DateTimeOffset?>("SalerPriceTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("SalerPriceUser")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<long?>("SalerPriceUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("SalerReviewTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("SalerReviewUser")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<long?>("SalerReviewUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("TechReviewTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("TechReviewUser")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<long?>("TechReviewUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("UpdatedTime")
+                        .HasColumnType("datetime");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OrderNo")
+                        .IsUnique();
+
+                    b.ToTable("Offer", (string)null);
+                });
+
+            modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.OfferComment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Content")
+                        .HasMaxLength(1000)
+                        .HasColumnType("varchar(1000)");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("CreatedTime")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<long>("OfferId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("UpdatedTime")
+                        .HasColumnType("datetime");
+
+                    b.Property<long?>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("UserName")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OfferId");
+
+                    b.ToTable("OfferComment", (string)null);
+                });
+
+            modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.OfferItem", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ColorExample")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("ColorName")
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<string>("ColorQuantity")
+                        .HasMaxLength(50)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("ColorSpec")
+                        .HasMaxLength(200)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<long?>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("CreatedTime")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<decimal?>("LabPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<long>("OfferId")
+                        .HasColumnType("bigint");
+
+                    b.Property<decimal?>("SalerPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<long?>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("UpdatedTime")
+                        .HasColumnType("datetime");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OfferId");
+
+                    b.ToTable("OfferItem", (string)null);
+                });
+
             modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.Permission", b =>
                 {
                     b.Property<long>("Id")
@@ -497,6 +701,28 @@ namespace Pocket.Server.Database.Migrations.Migrations
                     b.ToTable("WeighingBinConfig", (string)null);
                 });
 
+            modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.OfferComment", b =>
+                {
+                    b.HasOne("Pocket.Server.EntityFramework.Core.Entities.Offer", "Offer")
+                        .WithMany("Comments")
+                        .HasForeignKey("OfferId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Offer");
+                });
+
+            modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.OfferItem", b =>
+                {
+                    b.HasOne("Pocket.Server.EntityFramework.Core.Entities.Offer", "Offer")
+                        .WithMany("Items")
+                        .HasForeignKey("OfferId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Offer");
+                });
+
             modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.Permission", b =>
                 {
                     b.HasOne("Pocket.Server.EntityFramework.Core.Entities.Permission", "Parent")
@@ -572,6 +798,13 @@ namespace Pocket.Server.Database.Migrations.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.Navigation("Role");
+                });
+
+            modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.Offer", b =>
+                {
+                    b.Navigation("Comments");
+
+                    b.Navigation("Items");
                 });
 
             modelBuilder.Entity("Pocket.Server.EntityFramework.Core.Entities.Permission", b =>

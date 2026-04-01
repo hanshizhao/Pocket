@@ -521,6 +521,16 @@
             删除物料（软删除）
             </summary>
         </member>
+        <member name="T:Pocket.Server.Application.Offer.OfferAppService">
+            <summary>
+            报价单管理 API 服务
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Offer.Services.OfferService">
+            <summary>
+            报价单服务实现 — 6 步审批状态机
+            </summary>
+        </member>
         <member name="T:Pocket.Server.Application.Permission.Dtos.PermissionOutput">
             <summary>
             权限输出（树形结构）
