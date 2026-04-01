@@ -24,6 +24,12 @@ export default [
         component: () => import('@/pages/master/equipment/index.vue'),
         meta: { title: '机台管理' },
       },
+      {
+        path: 'process',
+        name: 'MasterProcess',
+        component: () => import('@/pages/master/process/index.vue'),
+        meta: { title: '工艺管理' },
+      },
     ],
   },
 ];

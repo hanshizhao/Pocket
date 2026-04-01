@@ -464,11 +464,50 @@
         }
       ],
       "test_file": "tests/e2e/feat-016-frontend-process.spec.ts",
-      "status": "pending",
+      "status": "passed",
+      "completed_at": "2026-04-02T11:00:00Z",
+      "failure_info": null,
+      "review": {
+        "last_review_at": "2026-04-02T10:00:00Z",
+        "reviewer": "superpowers:code-reviewer",
+        "status": "passed",
+        "issues": {
+          "critical": 2,
+          "important": 5,
+          "minor": 5
+        },
+        "fixed_in_review": [
+          "C-1: API 路由从 camelCase 改为 kebab-case（processNode→process-node, processGroup→process-group）",
+          "C-2: E2E 测试 API URL 同步修正为 kebab-case",
+          "I-2: ProcessNodeForm/ProcessGroupForm 每次打开弹窗时重新加载下拉数据源",
+          "I-3: ProcessNodeForm sequence 输入增加 :max=9999 上限",
+          "I-5: ProcessGroupForm 提交前校验至少选择一个工艺节点",
+          "M-4: FEAT-016 verification api_routes 修正为 kebab-case"
+        ],
+        "minor_issues": [
+          "M-1: API const 使用 NodeApi/GroupApi 命名（合理偏差，文件包含两组路由）",
+          "M-2: formRef 声明但未编程使用（与项目现有模式一致，保留）",
+          "M-3: onTabChange 使用数据长度判断是否加载（与项目模式一致，保留）",
+          "M-4: equipmentIds max=10 硬编码（业务限制，保留）",
+          "M-5: ProcessGroupForm 排序列表使用内联样式（风格偏好，保留）"
+        ],
+        "deferred_issues": [
+          "I-1: nodeQuery ref 中 pageNumber/pageSize 冗余（与现有 equipment/material 页面模式一致，不做特殊处理）",
+          "I-4: handleEditNode 直接展开列表行数据而非调用 getById（列表 DTO 已含 equipmentIds，当前可行）"
+        ]
+      },
       "verification": {
-        "api_routes_checked": false,
-        "e2e_tests_created": false,
-        "e2e_tests_passed": false,
+        "api_routes_checked": true,
+        "e2e_tests_created": true,
+        "e2e_tests_passed": true,
+        "verified_at": "2026-04-02T11:00:00Z",
+        "api_routes": {
+          "base": "/api",
+          "endpoints": [
+            "process-node/list", "process-node/by-id", "process-node/all", "process-node/post", "process-node/put", "process-node/delete",
+            "process-group/list", "process-group/by-id", "process-group/post", "process-group/put", "process-group/delete"
+          ]
+        },
         "required_tests": [
           "process_page_access",
           "process_node_tab",
