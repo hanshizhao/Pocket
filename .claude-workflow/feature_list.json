@@ -1,55 +1,53 @@
 {
-  "module": "phase2-master-data",
-  "source": "docs/superpowers/plans/phase2-master-data.md",
-  "description": "P2 主数据 — 物料 + 机台 + 工艺管理",
+  "module": "phase3-sales-flow",
+  "source": "docs/superpowers/plans/phase3-sales-flow.md",
+  "description": "P3 销售流程 — 报价管理（6步审批流）+ 合同管理（创建/从报价导入→审核）",
   "features": [
     {
-      "id": "FEAT-011",
+      "id": "FEAT-018",
       "plan_task": "Task 1",
       "category": "后端",
       "priority": "high",
       "test_type": "static",
-      "description": "后端实体 — Material / Equipment / ProcessNode / ProcessGroup / ProcessMapping / ProcessNodeEquipment / SystemParameter / WeighingBinConfig",
+      "description": "后端实体 — Offer / OfferItem / OfferComment",
       "acceptance_criteria": [
-        "Material 实体 + Config 已创建（Code 唯一索引，HasQueryFilter 软删除）",
-        "Equipment 实体 + Config 已创建（Code/Name 唯一索引）",
-        "ProcessNode / ProcessGroup / ProcessMapping / ProcessNodeEquipment 实体和 Config 已创建",
-        "ProcessMapping 复合主键 (ProcessGroupId, ProcessNodeId)",
-        "ProcessNodeEquipment 复合主键 (ProcessNodeId, EquipmentId)",
-        "SystemParameter / WeighingBinConfig 实体和 Config 已创建",
-        "DefaultDbContext 添加所有 DbSet",
+        "Offer 实体已创建（OrderNo 唯一索引，Status 状态字段，审批人/时间字段，导航属性 Items/Comments）",
+        "OfferItem 实体已创建（OfferId 外键，色名/色样/报价字段，导航属性 Offer）",
+        "OfferComment 实体已创建（OfferId 外键，Type/Content/UserId/UserName，导航属性 Offer）",
+        "OfferConfig/OfferItemConfig/OfferCommentConfig Fluent API 配置已创建",
+        "DefaultDbContext 添加 Offers, OfferItems, OfferComments DbSet",
         "dotnet build 成功"
       ],
       "implementation_steps": [
         {
           "step": 1,
-          "action": "创建 Material 实体和配置",
-          "file": "Pocket.Server.EntityFramework.Core/Entities/Material.cs",
-          "code_hint": "public class Material : BaseEntity { Type, Code, Name, Origin, Brand, Unit, UnitPrice, Remark }"
+          "action": "创建 Offer 实体",
+          "file": "Pocket.Server.EntityFramework.Core/Entities/Offer.cs",
+          "code_hint": "public class Offer : BaseEntity { OrderNo, CustomerName, Breadth, LightSource, Remark, Status(0-5), LabPriceUser/Time, SalerPriceUser/Time, TechReviewUser/Time, SalerReviewUser/Time, BossReviewUser/Time, Nav: Items, Comments }"
         },
         {
           "step": 2,
-          "action": "创建 Equipment 实体和配置",
-          "file": "Pocket.Server.EntityFramework.Core/Entities/Equipment.cs",
-          "code_hint": "public class Equipment : BaseEntity { Code, Name, Remark } — Code/Name 唯一索引"
+          "action": "创建 OfferItem 实体",
+          "file": "Pocket.Server.EntityFramework.Core/Entities/OfferItem.cs",
+          "code_hint": "public class OfferItem : BaseEntity { OfferId, ColorName, ColorSpec, ColorQuantity, ColorExample, LabPrice, SalerPrice, Nav: Offer }"
         },
         {
           "step": 3,
-          "action": "创建 ProcessNode / ProcessGroup / ProcessMapping / ProcessNodeEquipment 实体",
-          "file": "Pocket.Server.EntityFramework.Core/Entities/ProcessNode.cs",
-          "code_hint": "ProcessNode: Sequence, Code, Name, Remark, Nav: ProcessMappings, NodeEquipments; ProcessGroup: Code, Name, Nav: ProcessMappings; ProcessMapping: 复合键(ProcessGroupId, ProcessNodeId), SortOrder; ProcessNodeEquipment: 复合键(ProcessNodeId, EquipmentId)"
+          "action": "创建 OfferComment 实体",
+          "file": "Pocket.Server.EntityFramework.Core/Entities/OfferComment.cs",
+          "code_hint": "public class OfferComment : BaseEntity { OfferId, Type(0技术退审/1销售退审/2总经理退审), Content, UserId, UserName, Nav: Offer }"
         },
         {
           "step": 4,
-          "action": "创建 SystemParameter / WeighingBinConfig 实体和配置",
-          "file": "Pocket.Server.EntityFramework.Core/Entities/SystemParameter.cs",
-          "code_hint": "SystemParameter: Key, Value, Description; WeighingBinConfig: BinNumber, Name"
+          "action": "创建 Fluent API 配置（OfferConfig, OfferItemConfig, OfferCommentConfig）",
+          "file": "Pocket.Server.EntityFramework.Core/Configs/OfferConfig.cs",
+          "code_hint": "Offer: OrderNo 唯一索引, HasQueryFilter 软删除; OfferItem: OfferId 索引, 级联删除; OfferComment: OfferId 索引"
         },
         {
           "step": 5,
-          "action": "更新 DefaultDbContext 添加所有 DbSet",
+          "action": "更新 DefaultDbContext 添加 DbSet",
           "file": "Pocket.Server.EntityFramework.Core/DbContexts/DefaultDbContext.cs",
-          "code_hint": "添加 Materials, Equipments, ProcessNodes, ProcessGroups, ProcessMappings, ProcessNodeEquipments, SystemParameters, WeighingBinConfigs"
+          "code_hint": "添加 Offers, OfferItems, OfferComments"
         },
         {
           "step": 6,
@@ -59,56 +57,53 @@
           "verify_command": "cd Pocket.Server && dotnet build"
         }
       ],
-      "test_file": "tests/static/feat-011-master-data-entities.spec.ts",
-      "status": "passed",
-      "completed_at": "2026-04-01T13:00:00Z",
+      "test_file": "tests/static/feat-018-offer-entities.spec.ts",
+      "status": "pending",
       "failure_info": null,
       "verification": {
         "api_routes_checked": false,
-        "e2e_tests_created": true,
-        "e2e_tests_passed": true,
-        "verified_at": "2026-04-01T13:00:00Z"
+        "e2e_tests_created": false,
+        "e2e_tests_passed": false
       }
     },
     {
-      "id": "FEAT-012",
+      "id": "FEAT-019",
       "plan_task": "Task 2",
       "category": "后端",
       "priority": "high",
       "test_type": "api_runtime",
-      "description": "后端服务 — MaterialService / EquipmentService CRUD + AppService",
+      "description": "后端服务 — OfferService（6步审批状态机）+ DTOs + OfferAppService",
       "acceptance_criteria": [
-        "Material DTOs（Input/Output/QueryInput）已创建",
-        "IMaterialService + MaterialService CRUD 已创建（分页+搜索+Code唯一校验+软删除）",
-        "MaterialAppService（IDynamicApiController）已创建",
-        "Equipment DTOs + Service + AppService 已创建（同 Material 模式）",
-        "所有 API 路由正确注册",
-        "dotnet build 成功"
+        "Offer DTOs 已创建（OfferCreateInput, OfferItemInput, OfferPriceInput, OfferItemPriceInput, OfferReviewInput, OfferOutput, OfferItemOutput, OfferCommentOutput）",
+        "IOfferService + OfferService 已创建（创建/化验室报价/销售报价/技术审核/销售审核/总经理审核/分页/详情）",
+        "状态机转换正确：0→1→2→3→4→5，退审回退 + Comment 记录",
+        "OfferAppService（IDynamicApiController）已创建，路由 /api/offer/*",
+        "所有 API 路由正确注册，dotnet build + 启动成功"
       ],
       "implementation_steps": [
         {
           "step": 1,
-          "action": "创建 Material DTOs",
-          "file": "Pocket.Server.Application/Material/Dtos/MaterialInput.cs",
-          "code_hint": "MaterialInput: Type, Code, Name, Origin, Brand, Unit, UnitPrice, Remark; MaterialOutput: 含 Id + CreatedTime; MaterialQueryInput: PageNumber, PageSize, Keyword, Type"
+          "action": "创建 Offer DTOs",
+          "file": "Pocket.Server.Application/Offer/Dtos/OfferCreateInput.cs",
+          "code_hint": "OfferCreateInput: OrderNo, CustomerName, Breadth, LightSource, Remark, Items[]; OfferItemInput: ColorName, ColorSpec, ColorQuantity, ColorExample; OfferPriceInput: OfferId, Items[{ItemId, Price}]; OfferReviewInput: OfferId, Approved, Comment; OfferOutput: 含 Id, Status, StatusText, Items[], Comments[]"
         },
         {
           "step": 2,
-          "action": "创建 IMaterialService + MaterialService",
-          "file": "Pocket.Server.Application/Material/Services/IMaterialService.cs",
-          "code_hint": "GetList(query)→PageOutput, GetById(id), GetAll(), Create(input), Update(id, input), Delete(id); Service: IScoped, Code唯一校验, 软删除"
+          "action": "创建 IOfferService 接口",
+          "file": "Pocket.Server.Application/Offer/Services/IOfferService.cs",
+          "code_hint": "Create(OfferCreateInput)→long, LabPrice(OfferPriceInput), SalerPrice(OfferPriceInput), TechReview(OfferReviewInput), SalerReview(OfferReviewInput), BossReview(OfferReviewInput), GetList(pn,ps,status?,keyword?)→PageOutput, GetById(long)→OfferOutput"
         },
         {
           "step": 3,
-          "action": "创建 MaterialAppService",
-          "file": "Pocket.Server.Application/Material/MaterialAppService.cs",
-          "code_hint": "IDynamicApiController: GetList, GetById, GetAll, Post, Put, Delete"
+          "action": "实现 OfferService（状态机）",
+          "file": "Pocket.Server.Application/Offer/Services/OfferService.cs",
+          "code_hint": "ITransient; 注入 IRepository<Offer/Item/Comment>; Create→Status=0; LabPrice→0→1; SalerPrice→1→2; TechReview→2→3或退审→0+Comment(type=0); SalerReview→3→4或退审→1+Comment(type=1); BossReview→4→5或退审→3+Comment(type=2); 状态校验 throw Oops.Oh()"
         },
         {
           "step": 4,
-          "action": "创建 Equipment DTOs + IEquipmentService + EquipmentService + EquipmentAppService",
-          "file": "Pocket.Server.Application/Equipment/Dtos/EquipmentInput.cs",
-          "code_hint": "同 Material 模式，字段: Code, Name, Remark"
+          "action": "创建 OfferAppService",
+          "file": "Pocket.Server.Application/Offer/OfferAppService.cs",
+          "code_hint": "IDynamicApiController; [Authorize]; GetList, GetById, [HttpPost(\"post\")]Post, [HttpPut(\"lab-price\")]LabPrice, [HttpPut(\"saler-price\")]SalerPrice, [HttpPut(\"tech-review\")]TechReview, [HttpPut(\"saler-review\")]SalerReview, [HttpPut(\"boss-review\")]BossReview"
         },
         {
           "step": 5,
@@ -118,496 +113,402 @@
           "verify_command": "cd Pocket.Server && dotnet build"
         }
       ],
-      "test_file": "tests/api-runtime/feat-012-material-equipment-services.spec.ts",
-      "status": "passed",
-      "completed_at": "2026-04-01T14:30:00Z",
+      "test_file": "tests/api-runtime/feat-019-offer-service.spec.ts",
+      "status": "pending",
       "failure_info": null,
       "verification": {
         "api_routes_checked": true,
-        "e2e_tests_created": true,
-        "e2e_tests_passed": true,
+        "e2e_tests_created": false,
+        "e2e_tests_passed": false,
         "api_routes": {
-          "base": "/api",
+          "base": "/api/offer",
           "endpoints": [
-            "material/list", "material/by-id", "material/all", "material/post", "material/put", "material/delete",
-            "equipment/list", "equipment/by-id", "equipment/all", "equipment/post", "equipment/put", "equipment/delete"
+            "post",
+            "get-list",
+            "get-by-id",
+            "lab-price",
+            "saler-price",
+            "tech-review",
+            "saler-review",
+            "boss-review"
           ]
-        },
-        "verified_at": "2026-04-01T14:30:00Z"
-      },
-      "review": {
-        "last_review_at": "2026-04-01T14:00:00Z",
-        "reviewer": "superpowers:code-reviewer",
-        "status": "passed",
-        "issues": {
-          "critical": 0,
-          "important": 0,
-          "minor": 1
-        },
-        "minor_issues": [
-          "MaterialService 唯一性检查使用 AsQueryable(false) + 手动 !m.IsDeleted，可简化为 AsQueryable()（风格偏好，非 bug）"
-        ]
+        }
       }
     },
     {
-      "id": "FEAT-013",
+      "id": "FEAT-020",
       "plan_task": "Task 3",
       "category": "后端",
       "priority": "high",
       "test_type": "api_runtime",
-      "description": "后端服务 — ProcessService + SystemConfigService + AppService",
+      "description": "后端实体+服务 — Contract / ContractColor + Service + AppService",
       "acceptance_criteria": [
-        "Process DTOs（NodeOutput/GroupOutput/NodeInGroup/GroupInput/NodeMappingInput）已创建",
-        "IProcessService + ProcessService 已创建（节点 CRUD + 路线 CRUD + Mapping 维护）",
-        "ProcessNodeAppService + ProcessGroupAppService 已创建",
-        "SystemConfig DTOs + ISystemConfigService + SystemConfigService 已创建",
-        "SystemConfigAppService 已创建",
-        "dotnet build 成功"
+        "Contract 实体已创建（OrderNo 唯一索引，约 60 个业务字段，Status 审核状态）",
+        "ContractColor 实体已创建（ContractId 外键，约 20 个颜色字段）",
+        "Fluent API 配置已创建（ContractConfig, ContractColorConfig）",
+        "Contract DTOs 已创建（ContractInput/ContractColorInput/ContractOutput/ContractColorOutput）",
+        "IContractService + ContractService 已创建（CRUD + ImportFromOffer + 审核）",
+        "ContractAppService 已创建，路由 /api/contract/*",
+        "DefaultDbContext 已更新，dotnet build 成功"
       ],
       "implementation_steps": [
         {
           "step": 1,
-          "action": "创建 Process DTOs",
-          "file": "Pocket.Server.Application/Process/Dtos/ProcessNodeOutput.cs",
-          "code_hint": "ProcessNodeOutput: Id, Sequence, Code, Name, Remark, EquipmentIds; ProcessGroupOutput: Id, Code, Name, Remark, Nodes[]; ProcessNodeInGroup: NodeId, NodeName, SortOrder; ProcessGroupInput: Code, Name, Remark, NodeMappings[]; ProcessNodeInput: Sequence, Code, Name, Remark, EquipmentIds[]"
+          "action": "创建 Contract 实体",
+          "file": "Pocket.Server.EntityFramework.Core/Entities/Contract.cs",
+          "code_hint": "public class Contract : BaseEntity { CustomerOrderNo, OrderNo(唯一索引), CustomerName, DeliveryDate, OrderType, Saler, SpecInfo(规格/坯布产地/坯布克重/成品克重/投坯数量/成包数量), TechInfo(安全规范/印染工艺/成品幅宽/对色光源), PhysicalInfo(断裂强力/撕破强力/皂洗牢度/缩水/摩擦/烘干/PH/边中差), PackageInfo(包装方式/纸管厚度/管内直径/塑料薄膜/成包卷数量), MarkInfo(唛头内容/唛头附件/标签/开剪等级), Status(0-3), Nav: Colors }"
         },
         {
           "step": 2,
-          "action": "创建 IProcessService + ProcessService",
-          "file": "Pocket.Server.Application/Process/Services/IProcessService.cs",
-          "code_hint": "节点: GetNodeList, GetNodeAll, CreateNode, UpdateNode, DeleteNode; 路线: GetGroupList, GetGroupById, CreateGroup, UpdateGroup, DeleteGroup; 创建/编辑路线时同步维护 ProcessMapping 和 ProcessNodeEquipment"
+          "action": "创建 ContractColor 实体",
+          "file": "Pocket.Server.EntityFramework.Core/Entities/ContractColor.cs",
+          "code_hint": "public class ContractColor : BaseEntity { ContractId, Name, Assessment, DemandQty, InputQty, PreQuotePrice, OrderPrice, 累计入库/一等品率/完结状态(预留), Nav: Contract }"
         },
         {
           "step": 3,
-          "action": "创建 ProcessNodeAppService + ProcessGroupAppService",
-          "file": "Pocket.Server.Application/Process/ProcessNodeAppService.cs",
-          "code_hint": "ProcessNodeAppService → /api/process-node/; ProcessGroupAppService → /api/process-group/"
+          "action": "创建 Fluent API 配置",
+          "file": "Pocket.Server.EntityFramework.Core/Configs/ContractConfig.cs",
+          "code_hint": "Contract: OrderNo 唯一索引; ContractColor: ContractId 索引, 级联删除"
         },
         {
           "step": 4,
-          "action": "创建 SystemConfig DTOs + ISystemConfigService + SystemConfigService + SystemConfigAppService",
-          "file": "Pocket.Server.Application/SystemConfig/Dtos/SystemParameterOutput.cs",
-          "code_hint": "SystemParameterOutput, WeighingBinConfigOutput, WeighingBinConfigInput; ISystemConfigService: GetAllParameters, UpdateParameter, GetAllBins, UpdateBin, SeedDefaults"
+          "action": "更新 DefaultDbContext 添加 DbSet",
+          "file": "Pocket.Server.EntityFramework.Core/DbContexts/DefaultDbContext.cs",
+          "code_hint": "添加 Contracts, ContractColors"
         },
         {
           "step": 5,
+          "action": "创建 Contract DTOs",
+          "file": "Pocket.Server.Application/Contract/Dtos/ContractInput.cs",
+          "code_hint": "ContractInput: 所有合同字段 + List<ContractColorInput> Colors; ContractColorInput: Name, Assessment, DemandQty, InputQty 等; ContractOutput: 含 Id, Status, Colors[], CreatedTime; ContractColorOutput: 含 Id"
+        },
+        {
+          "step": 6,
+          "action": "创建 IContractService + ContractService",
+          "file": "Pocket.Server.Application/Contract/Services/IContractService.cs",
+          "code_hint": "ITransient; GetList/GetById/Create/Update/Delete; ImportFromOffer(offerId)→long: 加载 Status==5 的报价单, 映射字段到 Contract+ContractColor; SalesApprove(0→1), ChiefApprove(1→2), ProductionApprove(2→3)"
+        },
+        {
+          "step": 7,
+          "action": "创建 ContractAppService",
+          "file": "Pocket.Server.Application/Contract/ContractAppService.cs",
+          "code_hint": "IDynamicApiController; [Authorize]; Post, GetList, GetById, Put, Delete, [HttpPost(\"import-offer/{offerId}\")]ImportFromOffer, [HttpPut(\"sales-approve\")]SalesApprove, [HttpPut(\"chief-approve\")]ChiefApprove, [HttpPut(\"production-approve\")]ProductionApprove"
+        },
+        {
+          "step": 8,
           "action": "验证编译",
           "file": "",
           "code_hint": "cd Pocket.Server && dotnet build",
           "verify_command": "cd Pocket.Server && dotnet build"
         }
       ],
-      "test_file": "tests/api-runtime/feat-013-process-systemconfig-services.spec.ts",
-      "status": "passed",
-      "completed_at": "2026-04-01T16:00:00Z",
+      "test_file": "tests/api-runtime/feat-020-contract-service.spec.ts",
+      "status": "pending",
       "failure_info": null,
-      "review": {
-        "last_review_at": "2026-04-01T15:30:00Z",
-        "reviewer": "superpowers:code-reviewer",
-        "status": "passed",
-        "issues": {
-          "critical": 0,
-          "important": 0,
-          "minor": 0
-        },
-        "fixed_in_review": [
-          "I-1: ProcessNodeAppService 补充 GetById 方法 + IProcessService.GetNodeById",
-          "I-2: SystemConfigService.UpdateParameter 增加 value 空值校验",
-          "I-3: SystemConfigService.UpdateBin 增加 Name 空值校验",
-          "I-4: ProcessService CreateGroup/UpdateGroup 增加 NodeMapping NodeId FK 校验",
-          "I-5: ProcessService CreateNode/UpdateNode 增加 EquipmentId FK 校验（注入 IRepository<Equipment>）",
-          "M-1: WeighingBinConfigInput.Name 增加 = string.Empty 默认初始化"
-        ]
-      },
       "verification": {
         "api_routes_checked": true,
-        "e2e_tests_created": true,
-        "e2e_tests_passed": true,
-        "verified_at": "2026-04-01T16:00:00Z",
+        "e2e_tests_created": false,
+        "e2e_tests_passed": false,
         "api_routes": {
-          "base": "/api",
+          "base": "/api/contract",
           "endpoints": [
-            "process-node/list", "process-node/by-id", "process-node/all", "process-node/post", "process-node/put", "process-node/delete",
-            "process-group/list", "process-group/by-id", "process-group/post", "process-group/put", "process-group/delete",
-            "system-config/parameters", "system-config/update-parameter", "system-config/bins", "system-config/update-bin"
+            "post",
+            "get-list",
+            "get-by-id",
+            "put",
+            "delete",
+            "import-offer/{offerId}",
+            "sales-approve",
+            "chief-approve",
+            "production-approve"
           ]
         }
       }
     },
     {
-      "id": "FEAT-014",
+      "id": "FEAT-021",
       "plan_task": "Task 4",
       "category": "后端",
       "priority": "high",
       "test_type": "api_runtime",
-      "description": "后端数据库迁移 + 种子数据（系统参数 + 称量槽配置）",
+      "description": "后端数据库迁移 + Swagger API 验证",
       "acceptance_criteria": [
-        "SeedDataService 追加系统参数和称量槽配置种子数据",
-        "EF Core 迁移已生成并包含新表",
+        "EF Core 迁移已生成并包含 Offer/OfferItem/OfferComment/Contract/ContractColor 新表",
         "迁移已应用到 MySQL 数据库",
-        "后端启动成功，Swagger 显示所有主数据 API 端点"
+        "后端启动成功，Swagger 显示所有销售流程 API 端点",
+        "报价 API 可调用（创建、报价、审核）",
+        "合同 API 可调用（创建、导入报价、审核）"
       ],
       "implementation_steps": [
         {
           "step": 1,
-          "action": "在 SeedDataService 中追加系统参数和称量槽配置种子数据",
-          "file": "Pocket.Server.Application/Seed/SeedDataService.cs",
-          "code_hint": "SeedSystemConfig: MaxWeighingCapacity='50', 6个 WeighingBinConfig(槽号1-6, 名称'助剂1'~'助剂6')"
+          "action": "创建 EF Core 迁移",
+          "file": "",
+          "code_hint": "dotnet ef migrations add SalesFlow --project Pocket.Server.Database.Migrations --startup-project Pocket.Server.Web.Entry",
+          "verify_command": "cd Pocket.Server && dotnet ef migrations add SalesFlow --project Pocket.Server.Database.Migrations --startup-project Pocket.Server.Web.Entry"
         },
         {
           "step": 2,
-          "action": "创建迁移",
-          "file": "",
-          "code_hint": "dotnet ef migrations add MasterData --project Pocket.Server.Database.Migrations --startup-project Pocket.Server.Web.Entry",
-          "verify_command": "cd Pocket.Server && dotnet ef migrations add MasterData --project Pocket.Server.Database.Migrations --startup-project Pocket.Server.Web.Entry"
-        },
-        {
-          "step": 3,
           "action": "应用迁移到数据库",
           "file": "",
           "code_hint": "dotnet ef database update --project Pocket.Server.Database.Migrations --startup-project Pocket.Server.Web.Entry",
           "verify_command": "cd Pocket.Server && dotnet ef database update --project Pocket.Server.Database.Migrations --startup-project Pocket.Server.Web.Entry"
         },
         {
-          "step": 4,
-          "action": "启动后端验证 Swagger",
+          "step": 3,
+          "action": "启动后端验证 Swagger 端点",
           "file": "",
-          "code_hint": "dotnet run --project Pocket.Server.Web.Entry，访问 /api 确认所有主数据端点"
+          "code_hint": "启动后端，访问 Swagger UI，确认 offer 和 contract 所有端点可见可调用"
         }
       ],
-      "test_file": "tests/api-runtime/feat-014-master-data-migration.spec.ts",
-      "status": "passed",
-      "completed_at": "2026-04-01T17:00:00Z",
+      "test_file": "tests/api-runtime/feat-021-sales-flow-migration.spec.ts",
+      "status": "pending",
       "failure_info": null,
-      "review": {
-        "last_review_at": "2026-04-01T16:30:00Z",
-        "reviewer": "superpowers:code-reviewer",
-        "status": "passed",
-        "issues": {
-          "critical": 0,
-          "important": 0,
-          "minor": 1
-        },
-        "minor_issues": [
-          "SeedDefaults() 保留在 ISystemConfigService 接口中（基础设施方法暴露在领域接口，风格偏好）"
-        ],
-        "fixed_in_review": [
-          "I-1: SeedDefaults() 幂等性检查从 Any() 改为按具体 Key/BinNumber 检查，支持增量种子",
-          "I-2: SeedDefaults() 添加 _dbContext.SaveChanges() 确保称量槽插入原子性",
-          "M-1: SeedDefaults() 添加 ILogger 日志记录种子操作结果"
-        ]
-      },
       "verification": {
         "api_routes_checked": true,
-        "e2e_tests_created": true,
-        "e2e_tests_passed": true,
-        "verified_at": "2026-04-01T17:00:00Z",
+        "e2e_tests_created": false,
+        "e2e_tests_passed": false,
         "api_routes": {
           "base": "/api",
           "swagger_ui": "/api/index.html",
           "endpoints": [
-            "material/list", "material/by-id", "material/all", "material/post", "material/put", "material/delete",
-            "equipment/list", "equipment/by-id", "equipment/all", "equipment/post", "equipment/put", "equipment/delete",
-            "process-node/list", "process-node/by-id", "process-node/all", "process-node/post", "process-node/put", "process-node/delete",
-            "process-group/list", "process-group/by-id", "process-group/post", "process-group/put", "process-group/delete",
-            "system-config/parameters", "system-config/update-parameter", "system-config/bins", "system-config/update-bin"
+            "offer/post", "offer/get-list", "offer/get-by-id", "offer/lab-price", "offer/saler-price", "offer/tech-review", "offer/saler-review", "offer/boss-review",
+            "contract/post", "contract/get-list", "contract/get-by-id", "contract/put", "contract/delete", "contract/import-offer/{offerId}", "contract/sales-approve", "contract/chief-approve", "contract/production-approve"
           ]
         }
       }
     },
     {
-      "id": "FEAT-015",
+      "id": "FEAT-022",
       "plan_task": "Task 5",
       "category": "前端",
       "priority": "high",
       "test_type": "e2e",
-      "description": "前端 — 物料管理 + 机台管理页面 + API + 路由",
+      "description": "前端 — 报价管理页面（列表+创建+详情审批）",
       "acceptance_criteria": [
-        "materialModel.ts / equipmentModel.ts 类型已创建",
-        "material.ts / equipment.ts API 已创建",
-        "物料管理页面（列表 + 类型筛选 + 搜索 + 新增/编辑弹窗）已创建",
-        "机台管理页面（列表 + 搜索 + 新增/编辑弹窗）已创建",
-        "主数据路由模块 master.ts 已注册",
-        "侧边栏出现主数据菜单",
-        "CRUD 操作正常"
+        "offerModel.ts 类型已创建（OfferInfo, OfferItemInfo, OfferCommentInfo, OfferCreateForm, OfferPriceForm, OfferReviewForm）",
+        "offer.ts API 已创建（getList, getById, create, labPrice, salerPrice, techReview, salerReview, bossReview）",
+        "报价列表页已创建（Tab 按状态切换，t-table 展示，操作按钮）",
+        "报价创建页已创建（表单 + OfferItemForm 颜色明细行）",
+        "报价详情页已创建（基本信息 + 颜色明细 + 审批操作区 + 退审记录）",
+        "CRUD + 审批操作正常"
       ],
       "implementation_steps": [
         {
           "step": 1,
-          "action": "创建 Material API 类型 + API 文件",
-          "file": "Pocket.Vue/src/api/model/materialModel.ts",
-          "code_hint": "MaterialInfo, MaterialQuery, MaterialForm; API: getList, getById, getAll, create, update, remove"
+          "action": "创建 Offer API 类型和接口",
+          "file": "Pocket.Vue/src/api/model/offerModel.ts",
+          "code_hint": "OfferInfo: id, orderNo, customerName, breadth, lightSource, remark, status(0-5), statusText, 审批人/时间字段, items[], comments[]; OfferItemInfo: id, colorName, colorSpec, colorQuantity, colorExample, labPrice, salerPrice; OfferCommentInfo: type, content, userName, createdTime; OfferCreateForm, OfferPriceForm, OfferReviewForm"
         },
         {
           "step": 2,
-          "action": "创建 Equipment API 类型 + API 文件",
-          "file": "Pocket.Vue/src/api/model/equipmentModel.ts",
-          "code_hint": "EquipmentInfo, EquipmentQuery, EquipmentForm; API: getList, getById, getAll, create, update, remove"
+          "action": "创建 offer.ts API 文件",
+          "file": "Pocket.Vue/src/api/offer.ts",
+          "code_hint": "getList, getById, create, labPrice, salerPrice, techReview, salerReview, bossReview — 匹配后端路由 /api/offer/*"
         },
         {
           "step": 3,
-          "action": "创建物料管理页面 + 表单弹窗",
-          "file": "Pocket.Vue/src/pages/master/material/index.vue",
-          "code_hint": "t-table + 类型下拉(染料/助剂/化学品) + 关键词搜索 + MaterialForm.vue 弹窗"
+          "action": "创建报价列表页（Tab 状态切换）",
+          "file": "Pocket.Vue/src/pages/sales/offer/index.vue",
+          "code_hint": "t-tabs: 待报价(0,1)/待审核(2,3,4)/已完成(5)/全部; t-table: 订单编号/客户/幅宽/光源/状态/创建时间; 操作: 查看详情/新建报价"
         },
         {
           "step": 4,
-          "action": "创建机台管理页面 + 表单弹窗",
-          "file": "Pocket.Vue/src/pages/master/equipment/index.vue",
-          "code_hint": "t-table + 搜索 + EquipmentForm.vue 弹窗（编号、名称、备注）"
+          "action": "创建 OfferItemForm 组件",
+          "file": "Pocket.Vue/src/pages/sales/offer/components/OfferItemForm.vue",
+          "code_hint": "动态添加/删除颜色行; 每行: 色名/色样规格/要货数量/色样; 可编辑的 labPrice/salerPrice 列（根据状态）"
         },
         {
           "step": 5,
-          "action": "创建主数据路由模块",
-          "file": "Pocket.Vue/src/router/modules/master.ts",
-          "code_hint": "/master → material, equipment, process（预留工艺路由占位）"
+          "action": "创建报价创建页",
+          "file": "Pocket.Vue/src/pages/sales/offer/Create.vue",
+          "code_hint": "表单: 订单编号/客户名称/幅宽/光源/备注 + OfferItemForm 颜色明细区"
         },
         {
           "step": 6,
+          "action": "创建报价详情页（审批流）",
+          "file": "Pocket.Vue/src/pages/sales/offer/Detail.vue",
+          "code_hint": "基本信息只读 + 颜色明细表格(根据状态可编辑) + 审批操作按钮(根据状态显示) + 退审记录列表"
+        },
+        {
+          "step": 7,
           "action": "验证前端启动 + 页面可访问",
           "file": "",
-          "code_hint": "cd Pocket.Vue && npm run dev，确认侧边栏主数据菜单和 CRUD 正常"
+          "code_hint": "确认报价列表/创建/详情页面可正常访问和操作"
         }
       ],
-      "test_file": "tests/e2e/feat-015-frontend-material-equipment.spec.ts",
-      "status": "passed",
-      "completed_at": "2026-04-01T19:00:00Z",
+      "test_file": "tests/e2e/feat-022-frontend-offer.spec.ts",
+      "status": "pending",
       "failure_info": null,
-      "review": {
-        "last_review_at": "2026-04-01T18:00:00Z",
-        "reviewer": "superpowers:code-reviewer",
-        "status": "passed",
-        "issues": {
-          "critical": 0,
-          "important": 0,
-          "minor": 3
-        },
-        "minor_issues": [
-          "M-1: formRef 声明但未编程使用（与项目现有模式一致，保留）",
-          "M-3: :row-key=\"'id'\" 字符串绑定（与项目现有模式一致，保留）",
-          "M-5: remark 类型前后一致（无实际问题）"
-        ],
-        "fixed_in_review": [
-          "I-1: MaterialForm.unitPrice 从 optional 改为 required（匹配后端非空 decimal）",
-          "I-2: delete API 从模板字符串拼接改为 params 对象传参",
-          "M-2: MATERIAL_TYPES 提取到 materialModel.ts 导出复用",
-          "M-4: E2E 测试 loginAndNavigate 参数类型从 any 改为 Page；搜索断言从 >=0 改为可见性行检查"
-        ]
-      },
       "verification": {
         "api_routes_checked": true,
-        "e2e_tests_created": true,
-        "e2e_tests_passed": true,
-        "verified_at": "2026-04-01T19:00:00Z",
+        "e2e_tests_created": false,
+        "e2e_tests_passed": false,
         "required_tests": [
-          "material_page_access",
-          "material_data_load",
-          "material_create",
-          "material_search",
-          "material_edit",
-          "material_delete",
-          "equipment_page_access",
-          "equipment_data_load",
-          "equipment_create",
-          "equipment_edit",
-          "equipment_delete",
-          "sidebar_menu",
-          "api_connectivity"
+          "offer_list_page_access",
+          "offer_tab_switch",
+          "offer_create",
+          "offer_detail_view",
+          "offer_lab_price",
+          "offer_saler_price",
+          "offer_tech_review",
+          "offer_search",
+          "offer_delete"
         ]
       }
     },
     {
-      "id": "FEAT-016",
+      "id": "FEAT-023",
       "plan_task": "Task 6",
       "category": "前端",
       "priority": "high",
       "test_type": "e2e",
-      "description": "前端 — 工艺管理页面（Tab 切换：工艺节点 + 工艺路线）+ API",
+      "description": "前端 — 合同管理页面（创建/编辑+从报价导入+审核）+ 路由",
       "acceptance_criteria": [
-        "processModel.ts 类型已创建",
-        "process.ts API 已创建",
-        "工艺管理页面（Tab 切换：工艺节点 / 工艺路线）已创建",
-        "工艺节点：列表 + 新增/编辑弹窗（含设备多选）",
-        "工艺路线：列表 + 新增/编辑弹窗（含节点选择+排序）",
-        "CRUD 操作正常"
+        "contractModel.ts 类型已创建",
+        "contract.ts API 已创建（CRUD + importFromOffer + approve）",
+        "合同列表页已创建（状态筛选 + 搜索 + 操作按钮）",
+        "合同创建/编辑页已创建（t-collapse 折叠分组大表单 + ContractColorForm 颜色明细）",
+        "ImportOfferDialog 报价导入弹窗已创建（选择已完成报价→自动填充）",
+        "合同详情页已创建（只读展示 + 审核操作）",
+        "sales.ts 路由模块已注册（报价+合同页面路由）",
+        "侧边栏出现销售管理菜单"
       ],
       "implementation_steps": [
         {
           "step": 1,
-          "action": "创建 Process API 类型 + API 文件",
-          "file": "Pocket.Vue/src/api/model/processModel.ts",
-          "code_hint": "ProcessNodeInfo, ProcessGroupInfo, ProcessGroupForm, ProcessNodeForm; API: getNodeList, createNode, updateNode, deleteNode, getGroupList, getGroupById, createGroup, updateGroup, deleteGroup"
+          "action": "创建 Contract API 类型和接口",
+          "file": "Pocket.Vue/src/api/model/contractModel.ts",
+          "code_hint": "ContractInfo: 约60字段 + Colors[] + Status; ContractColorInfo: Name, Assessment, DemandQty, InputQty, PreQuotePrice, OrderPrice; ContractForm, ContractColorForm"
         },
         {
           "step": 2,
-          "action": "创建工艺管理页面（Tab 切换）",
-          "file": "Pocket.Vue/src/pages/master/process/index.vue",
-          "code_hint": "t-tabs: 工艺节点 tab + 工艺路线 tab"
+          "action": "创建 contract.ts API 文件",
+          "file": "Pocket.Vue/src/api/contract.ts",
+          "code_hint": "getList, getById, create, update, remove, importFromOffer(offerId), salesApprove(id), chiefApprove(id), productionApprove(id)"
         },
         {
           "step": 3,
-          "action": "创建工艺节点表单弹窗",
-          "file": "Pocket.Vue/src/pages/master/process/components/ProcessNodeForm.vue",
-          "code_hint": "顺序、编号、名称、备注、关联设备（多选下拉，数据源来自 equipment/all）"
+          "action": "创建合同列表页",
+          "file": "Pocket.Vue/src/pages/sales/contract/index.vue",
+          "code_hint": "状态 Tab: 未审核/已审核/全部; 搜索: 客户名称/订单编号; 操作: 新建/从报价导入/查看详情"
         },
         {
           "step": 4,
-          "action": "创建工艺路线表单弹窗",
-          "file": "Pocket.Vue/src/pages/master/process/components/ProcessGroupForm.vue",
-          "code_hint": "编号、名称、备注 + 节点选择（可排序列表，数据源来自 process-node/all）"
+          "action": "创建 ContractColorForm 组件",
+          "file": "Pocket.Vue/src/pages/sales/contract/components/ContractColorForm.vue",
+          "code_hint": "动态添加/删除颜色行; 每行: 色名/评估/要货数量/投坯数量/参考报价/订单价格"
         },
         {
           "step": 5,
-          "action": "验证工艺管理 CRUD",
+          "action": "创建 ImportOfferDialog 组件",
+          "file": "Pocket.Vue/src/pages/sales/contract/components/ImportOfferDialog.vue",
+          "code_hint": "弹窗加载 status=5 的报价单列表; 选择后填充合同表单和颜色明细"
+        },
+        {
+          "step": 6,
+          "action": "创建合同创建/编辑页",
+          "file": "Pocket.Vue/src/pages/sales/contract/Create.vue",
+          "code_hint": "t-collapse 分组: 基本信息/产品规格/工艺质量/物理指标/包装信息/唛头标签/颜色明细; 支持导入填充 + 手动编辑"
+        },
+        {
+          "step": 7,
+          "action": "创建合同详情页",
+          "file": "Pocket.Vue/src/pages/sales/contract/Detail.vue",
+          "code_hint": "只读展示所有信息 + 颜色明细 + 审核操作按钮（未审核状态时显示）"
+        },
+        {
+          "step": 8,
+          "action": "创建 sales.ts 路由模块",
+          "file": "Pocket.Vue/src/router/modules/sales.ts",
+          "code_hint": "/sales → offer(list/create/detail/:id), contract(list/create/detail/:id); meta: 销售管理"
+        },
+        {
+          "step": 9,
+          "action": "验证前端启动 + 完整流程",
           "file": "",
-          "code_hint": "确认工艺节点和路线的 CRUD 正常，路线详情能看到关联的节点"
+          "code_hint": "确认侧边栏销售管理菜单、报价和合同页面可正常访问"
         }
       ],
-      "test_file": "tests/e2e/feat-016-frontend-process.spec.ts",
-      "status": "passed",
-      "completed_at": "2026-04-02T11:00:00Z",
+      "test_file": "tests/e2e/feat-023-frontend-contract.spec.ts",
+      "status": "pending",
       "failure_info": null,
-      "review": {
-        "last_review_at": "2026-04-02T10:00:00Z",
-        "reviewer": "superpowers:code-reviewer",
-        "status": "passed",
-        "issues": {
-          "critical": 2,
-          "important": 5,
-          "minor": 5
-        },
-        "fixed_in_review": [
-          "C-1: API 路由从 camelCase 改为 kebab-case（processNode→process-node, processGroup→process-group）",
-          "C-2: E2E 测试 API URL 同步修正为 kebab-case",
-          "I-2: ProcessNodeForm/ProcessGroupForm 每次打开弹窗时重新加载下拉数据源",
-          "I-3: ProcessNodeForm sequence 输入增加 :max=9999 上限",
-          "I-5: ProcessGroupForm 提交前校验至少选择一个工艺节点",
-          "M-4: FEAT-016 verification api_routes 修正为 kebab-case"
-        ],
-        "minor_issues": [
-          "M-1: API const 使用 NodeApi/GroupApi 命名（合理偏差，文件包含两组路由）",
-          "M-2: formRef 声明但未编程使用（与项目现有模式一致，保留）",
-          "M-3: onTabChange 使用数据长度判断是否加载（与项目模式一致，保留）",
-          "M-4: equipmentIds max=10 硬编码（业务限制，保留）",
-          "M-5: ProcessGroupForm 排序列表使用内联样式（风格偏好，保留）"
-        ],
-        "deferred_issues": [
-          "I-1: nodeQuery ref 中 pageNumber/pageSize 冗余（与现有 equipment/material 页面模式一致，不做特殊处理）",
-          "I-4: handleEditNode 直接展开列表行数据而非调用 getById（列表 DTO 已含 equipmentIds，当前可行）"
-        ]
-      },
       "verification": {
         "api_routes_checked": true,
-        "e2e_tests_created": true,
-        "e2e_tests_passed": true,
-        "verified_at": "2026-04-02T11:00:00Z",
-        "api_routes": {
-          "base": "/api",
-          "endpoints": [
-            "process-node/list", "process-node/by-id", "process-node/all", "process-node/post", "process-node/put", "process-node/delete",
-            "process-group/list", "process-group/by-id", "process-group/post", "process-group/put", "process-group/delete"
-          ]
-        },
+        "e2e_tests_created": false,
+        "e2e_tests_passed": false,
         "required_tests": [
-          "process_page_access",
-          "process_node_tab",
-          "process_node_create",
-          "process_node_edit",
-          "process_node_delete",
-          "process_group_tab",
-          "process_group_create",
-          "process_group_edit",
-          "process_group_delete",
-          "process_group_node_selection"
+          "contract_list_page_access",
+          "contract_create",
+          "contract_detail_view",
+          "contract_import_offer",
+          "contract_edit",
+          "contract_search",
+          "contract_delete",
+          "sidebar_menu"
         ]
       }
     },
     {
-      "id": "FEAT-017",
+      "id": "FEAT-024",
       "plan_task": "Task 7",
       "category": "集成",
       "priority": "high",
       "test_type": "e2e",
-      "description": "E2E 集成测试 — P2 完整流程验证（物料+机台+工艺+系统参数）",
+      "description": "E2E 集成测试 — P3 完整销售流程验证（报价6步审批+退审+合同导入+合同审核）",
       "acceptance_criteria": [
-        "物料管理：新增染料/助剂/化学品，列表筛选，编辑，删除",
-        "机台管理：新增/编辑/删除设备",
-        "工艺节点：新增节点，关联设备",
-        "工艺路线：新增路线，选择并排序节点，查看详情",
-        "系统参数：查看/修改参数值",
-        "称量槽配置：查看/修改槽名"
+        "报价完整审批流程：创建→化验室报价→销售报价→技术审核→销售审核→总经理审核→完成",
+        "报价退审流程：技术退审→回退到待化验室报价→重新走流程",
+        "合同从报价导入：选择已完成报价→自动填充合同字段和颜色明细",
+        "合同审核流程：销售审核→总工审核→生产审核",
+        "状态筛选和搜索功能正常"
       ],
       "implementation_steps": [
         {
           "step": 1,
           "action": "创建 E2E 测试骨架",
-          "file": "tests/e2e/feat-017-full-flow.spec.ts",
-          "code_hint": "test.describe('FEAT-017: P2 主数据完整流程', () => { ... })"
+          "file": "tests/e2e/feat-024-sales-flow-full.spec.ts",
+          "code_hint": "test.describe('FEAT-024: P3 销售流程完整验证', () => { ... })"
         },
         {
           "step": 2,
-          "action": "实现物料管理完整流程测试",
-          "file": "tests/e2e/feat-017-full-flow.spec.ts",
-          "code_hint": "新增染料/助剂/化学品 → 列表筛选 → 编辑 → 删除"
+          "action": "实现报价完整审批流程测试",
+          "file": "tests/e2e/feat-024-sales-flow-full.spec.ts",
+          "code_hint": "创建报价单→化验室报价(填价格)→销售报价(填价格)→技术审核(通过)→销售审核(通过)→总经理审核(通过)→确认Status=5"
         },
         {
           "step": 3,
-          "action": "实现机台管理 + 工艺管理流程测试",
-          "file": "tests/e2e/feat-017-full-flow.spec.ts",
-          "code_hint": "新增设备 → 新增工艺节点(关联设备) → 新增工艺路线(选择节点+排序) → 编辑 → 删除"
+          "action": "实现报价退审流程测试",
+          "file": "tests/e2e/feat-024-sales-flow-full.spec.ts",
+          "code_hint": "创建报价→化验室报价→销售报价→技术审核(退审+Comment)→确认Status回退→重新报价→完成流程"
         },
         {
           "step": 4,
-          "action": "实现系统参数验证",
-          "file": "tests/e2e/feat-017-full-flow.spec.ts",
-          "code_hint": "验证系统参数页面可访问，参数值可查看"
+          "action": "实现合同导入+审核流程测试",
+          "file": "tests/e2e/feat-024-sales-flow-full.spec.ts",
+          "code_hint": "从已完成报价导入→确认字段映射正确→销售审核→总工审核→生产审核→确认Status=3"
+        },
+        {
+          "step": 5,
+          "action": "实现状态筛选和搜索测试",
+          "file": "tests/e2e/feat-024-sales-flow-full.spec.ts",
+          "code_hint": "报价列表Tab切换筛选→合同列表Tab切换筛选→关键词搜索"
         }
       ],
-      "test_file": "tests/e2e/feat-017-full-flow.spec.ts",
-      "status": "passed",
-      "completed_at": "2026-04-02T13:00:00Z",
+      "test_file": "tests/e2e/feat-024-sales-flow-full.spec.ts",
+      "status": "pending",
       "failure_info": null,
-        "last_review_at": "2026-04-02T12:00:00Z",
-        "reviewer": "superpowers:code-reviewer",
-        "status": "passed",
-        "issues": {
-          "critical": 2,
-          "important": 5,
-          "minor": 5
-        },
-        "fixed_in_review": [
-          "C-1: update-parameter API 从 POST+body 改为 PUT+query string（id/value）",
-          "C-2: update-bin API 从 POST+{binNumber,name} 改为 PUT+{id,name}",
-          "I-1: getAdminToken 参数类型从 any 改为 APIRequestContext",
-          "I-2: 工艺节点表单补充填写必填的顺序字段",
-          "I-3: 系统参数测试移除硬编码值，改为读取当前值后修改/恢复",
-          "I-4: 称量槽测试移除硬编码名称，改为读取当前名称后修改/恢复",
-          "I-5: 设备/节点下拉选择从 if-guard 改为 expect 断言+精确匹配"
-        ],
-        "minor_issues": [
-          "M-1: 每次测试完整 UI 登录（串行模式较慢，与项目现有模式一致，保留）",
-          "M-2: confirmDelete 在多删除对话框场景可能存在歧义（当前 .first() 已足够）",
-          "M-3: 路线详情仅通过 API 验证（集成测试 API 级别已满足验收标准）",
-          "M-4: 设备删除仅在清理阶段（已覆盖删除流程）",
-          "M-5: 侧边栏增加系统配置菜单项的柔性验证"
-        ],
-        "deferred_issues": [
-          "I-6: 节点创建后未区分成功/失败消息类型（与项目现有 E2E 模式一致）",
-          "I-7: 路线详情无 UI 级别验证（API 级别已满足集成测试要求）"
-        ]
-      },
       "verification": {
         "api_routes_checked": true,
-        "e2e_tests_created": true,
-        "e2e_tests_passed": true,
+        "e2e_tests_created": false,
+        "e2e_tests_passed": false,
         "required_tests": [
-          "material_full_flow",
-          "equipment_full_flow",
-          "process_node_with_equipment",
-          "process_group_with_nodes",
-          "system_config_page"
-        ],
-        "verified_at": "2026-04-02T13:00:00Z"
+          "offer_full_approval_flow",
+          "offer_rejection_flow",
+          "contract_import_from_offer",
+          "contract_approval_flow",
+          "status_filter_and_search"
+        ]
       }
     }
   ]
