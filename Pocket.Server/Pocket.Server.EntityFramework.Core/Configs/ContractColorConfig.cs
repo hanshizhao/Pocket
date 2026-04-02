@@ -18,5 +18,6 @@ public class ContractColorConfig : IEntityTypeConfiguration<ContractColor>
         builder.Property(cc => cc.OrderPrice).HasPrecision(18, 2);
         builder.Property(cc => cc.AccumulatedInput).HasMaxLength(50);
         builder.Property(cc => cc.FirstGradeRate).HasMaxLength(50);
+        builder.Property(cc => cc.SchedulingStatus).HasMaxLength(20);
     }
 }

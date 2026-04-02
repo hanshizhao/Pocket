@@ -10,6 +10,8 @@ public class ProductionPlanConfig : IEntityTypeConfiguration<ProductionPlan>
     {
         builder.ToTable("ProductionPlan");
 
+        builder.HasQueryFilter(p => !p.IsDeleted);
+
         builder.HasIndex(p => p.PlanDate);
         builder.HasIndex(p => new { p.ContractId, p.ColorId });
 

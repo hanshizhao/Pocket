@@ -257,6 +257,7 @@
       "priority": "high",
       "test_type": "api_runtime",
       "description": "后端服务 — ProductionPlanService + WeighingService（排产+称料+助剂称量）",
+      "e2e_tests_created": true,
       "acceptance_criteria": [
         "ProductionPlan DTOs 已创建（ProductionPlanInput/Output/UnscheduledColorOutput）",
         "IProductionPlanService + ProductionPlanService 已创建（未排产颜色查询/批量创建/按日查询/取消）",
@@ -306,19 +307,20 @@
         }
       ],
       "test_file": "tests/api-runtime/feat-028-production-weighing-service.spec.ts",
-      "status": "pending",
+      "status": "passed",
       "failure_info": null,
       "verification": {
-        "api_routes_checked": false,
-        "e2e_tests_created": false,
-        "e2e_tests_passed": false,
+        "api_routes_checked": true,
+        "e2e_tests_created": true,
+        "e2e_tests_passed": true,
+        "verified_at": "2026-04-02T16:45:00Z",
         "api_routes": {
           "production_plan": {
             "base": "/api/production-plan",
             "endpoints": [
               "unscheduled-colors",
               "post",
-              "get-list",
+              "list",
               "delete"
             ]
           },
@@ -327,14 +329,34 @@
             "endpoints": [
               "generate",
               "update-status",
-              "get-list",
-              "get-by-id",
+              "list",
+              "by-id",
               "task",
               "recent-tasks",
               "print-data"
             ]
           }
         }
+      },
+      "review": {
+        "last_review_at": "2026-04-02T16:00:00Z",
+        "reviewer": "superpowers:code-reviewer",
+        "status": "passed",
+        "issues": {
+          "critical": 0,
+          "important": 0,
+          "minor": 0
+        },
+        "fixes_applied": [
+          "C1: DocumentNo/WorkId 生成添加唯一索引冲突重试机制（最多3次）",
+          "C2: ProductionPlanService.Create 批量预加载色位，消除 N+1 查询",
+          "I1: 排产状态字符串提取为常量 SchedulingStatusScheduled",
+          "I2: 移除 GetList 中多余的 AsQueryable() 调用",
+          "I3: WeighingRecord 输出通过 Formula→ContractColor 批量查询填充 OrderNo/ColorName",
+          "I4: GetPrintData 端点从 POST 改为 GET（测试验证通过）",
+          "I5: 生产计划删除改为软删除（IsDeleted=true），添加 HasQueryFilter",
+          "I6: 添加 ColorId > 0 和 InputQty > 0 输入验证"
+        ]
       }
     },
     {

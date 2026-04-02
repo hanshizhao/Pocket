@@ -1153,6 +1153,81 @@
             删除工艺路线（硬删除 — 同时清理关联映射）
             </summary>
         </member>
+        <member name="T:Pocket.Server.Application.ProductionPlan.Dtos.ProductionPlanInput">
+            <summary>
+            生产计划批量创建输入
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.ProductionPlan.Dtos.ProductionPlanInput.PlanDate">
+            <summary>
+            计划日期
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.ProductionPlan.Dtos.ProductionPlanInput.Items">
+            <summary>
+            计划明细列表
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.ProductionPlan.Dtos.ProductionPlanItemInput">
+            <summary>
+            单条计划明细输入
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.ProductionPlan.Dtos.ProductionPlanOutput">
+            <summary>
+            生产计划输出
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.ProductionPlan.Dtos.UnscheduledColorOutput">
+            <summary>
+            未排产颜色输出
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.ProductionPlan.Dtos.ProductionPlanQueryInput">
+            <summary>
+            生产计划查询输入
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.ProductionPlan.Dtos.ProductionPlanQueryInput.PlanDate">
+            <summary>
+            按日期筛选
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.ProductionPlan.ProductionPlanAppService">
+            <summary>
+            生产计划 API 服务
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.ProductionPlan.Services.IProductionPlanService">
+            <summary>
+            生产计划服务接口 — 未排产颜色查询/批量创建/按日查询/取消
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.ProductionPlan.Services.IProductionPlanService.GetUnscheduledColors">
+            <summary>
+            获取未排产颜色列表（合同已审核且未排产的色位）
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.ProductionPlan.Services.IProductionPlanService.Create(Pocket.Server.Application.ProductionPlan.Dtos.ProductionPlanInput)">
+            <summary>
+            批量创建生产计划（同时更新 ContractColor.SchedulingStatus）
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.ProductionPlan.Services.IProductionPlanService.GetList(Pocket.Server.Application.ProductionPlan.Dtos.ProductionPlanQueryInput)">
+            <summary>
+            分页查询生产计划
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.ProductionPlan.Services.IProductionPlanService.Delete(System.Int64)">
+            <summary>
+            取消生产计划（恢复 ContractColor.SchedulingStatus）
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.ProductionPlan.Services.ProductionPlanService">
+            <summary>
+            生产计划服务实现 — 未排产颜色查询/批量创建/按日查询/取消
+            </summary>
+        </member>
         <member name="T:Pocket.Server.Application.Role.Dtos.RoleInput">
             <summary>
             角色新增/编辑输入
@@ -1767,6 +1842,111 @@
         <member name="M:Pocket.Server.Application.UserAppService.PutResetPassword(Pocket.Server.Application.User.Dtos.ResetPasswordInput)">
             <summary>
             重置密码
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Weighing.Dtos.WeighingRecordOutput">
+            <summary>
+            称料记录输出
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Weighing.Dtos.WeighingDetailOutput">
+            <summary>
+            称料明细输出
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Weighing.Dtos.WeighingRecordQueryInput">
+            <summary>
+            称料记录查询输入
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Weighing.Dtos.WeighingRecordQueryInput.Status">
+            <summary>
+            状态筛选：0=已发送, 1=已接收, 2=已完成, -1=终止, -9=撤回
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Weighing.Dtos.WeighingStatusInput">
+            <summary>
+            称料状态更新输入
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Weighing.Dtos.WeighingTaskInput">
+            <summary>
+            助剂称量任务输入
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Weighing.Dtos.WeighingTaskInput.BinQuantities">
+            <summary>
+            槽位数量（JSON 字符串）
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Weighing.Dtos.WeighingTaskOutput">
+            <summary>
+            助剂称量任务输出
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Weighing.Services.IWeighingService">
+            <summary>
+            称料服务接口 — 从处方生成称料单/状态更新/助剂称量任务
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Weighing.Services.IWeighingService.GenerateFromFormula(System.Int64)">
+            <summary>
+            从处方生成称料单
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Weighing.Services.IWeighingService.UpdateStatus(System.Int64,System.Int32)">
+            <summary>
+            更新称料单状态
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Weighing.Services.IWeighingService.GetList(Pocket.Server.Application.Weighing.Dtos.WeighingRecordQueryInput)">
+            <summary>
+            分页查询称料记录
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Weighing.Services.IWeighingService.GetById(System.Int64)">
+            <summary>
+            获取称料记录详情
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Weighing.Services.IWeighingService.CreateWeighingTask(Pocket.Server.Application.Weighing.Dtos.WeighingTaskInput)">
+            <summary>
+            创建助剂称量任务
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Weighing.Services.IWeighingService.GetRecentTasks(System.Int32)">
+            <summary>
+            获取最近 N 条工单
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Weighing.Services.IWeighingService.GetPrintData(System.Int64)">
+            <summary>
+            获取打印数据
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Weighing.Services.WeighingService">
+            <summary>
+            称料服务实现 — 从处方生成称料单/状态更新/助剂称量任务
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Weighing.Services.WeighingService.IsDuplicateKeyException(System.Exception)">
+            <summary>
+            判断是否为唯一索引冲突异常（MySQL Duplicate entry）
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Weighing.Services.WeighingService.BuildFormulaColorLookup(System.Collections.Generic.List{System.Int64})">
+            <summary>
+            批量查询处方关联的订单号和色名
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Weighing.Services.WeighingService.GenerateDocumentNo(System.String)">
+            <summary>
+            生成编号：前缀 + yyyyMMdd + 三位序号
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Weighing.WeighingAppService">
+            <summary>
+            称料管理 API 服务
             </summary>
         </member>
     </members>

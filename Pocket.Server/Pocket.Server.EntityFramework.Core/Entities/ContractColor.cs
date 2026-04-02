@@ -17,5 +17,10 @@ public class ContractColor : BaseEntity
     public string FirstGradeRate { get; set; }
     public int? CompletionStatus { get; set; }
 
+    /// <summary>
+    /// 排产状态：null/未排产=未排产, 已排产=已排产
+    /// </summary>
+    public string SchedulingStatus { get; set; }
+
     public Contract Contract { get; set; }
 }

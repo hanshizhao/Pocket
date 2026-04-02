@@ -273,6 +273,10 @@ namespace Pocket.Server.Database.Migrations.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("SchedulingStatus")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
                     b.Property<long?>("UpdatedBy")
                         .HasColumnType("bigint");
 
@@ -384,6 +388,9 @@ namespace Pocket.Server.Database.Migrations.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
+
                     b.Property<string>("LevelingAgentTime")
                         .HasMaxLength(50)
                         .HasColumnType("varchar(50)");
@@ -402,9 +409,6 @@ namespace Pocket.Server.Database.Migrations.Migrations
 
                     b.Property<DateTimeOffset?>("PostDate")
                         .HasColumnType("datetime");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("tinyint(1)");
 
                     b.Property<string>("Rework")
                         .HasMaxLength(200)
@@ -1157,6 +1161,9 @@ namespace Pocket.Server.Database.Migrations.Migrations
                     b.Property<decimal>("InputQty")
                         .HasPrecision(18, 4)
                         .HasColumnType("decimal(18,4)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<string>("OrderNo")
                         .HasMaxLength(50)

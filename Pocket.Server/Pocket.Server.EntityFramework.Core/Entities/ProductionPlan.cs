@@ -58,6 +58,11 @@ public class ProductionPlan : BaseEntity
     /// </summary>
     public string Remark { get; set; }
 
+    /// <summary>
+    /// 软删除标记
+    /// </summary>
+    public bool IsDeleted { get; set; }
+
     // Navigation properties
     public Contract Contract { get; set; }
     public ContractColor Color { get; set; }
