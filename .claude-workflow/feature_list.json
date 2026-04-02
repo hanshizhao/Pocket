@@ -311,18 +311,54 @@
         }
       ],
       "test_file": "tests/api-runtime/feat-021-sales-flow-migration.spec.ts",
-      "status": "pending",
+      "status": "passed",
       "failure_info": null,
       "verification": {
         "api_routes_checked": true,
-        "e2e_tests_created": false,
-        "e2e_tests_passed": false,
-        "api_routes": {
-          "base": "/api",
-          "swagger_ui": "/api/index.html",
-          "endpoints": [
-            "offer/post", "offer/get-list", "offer/get-by-id", "offer/lab-price", "offer/saler-price", "offer/tech-review", "offer/saler-review", "offer/boss-review",
-            "contract/post", "contract/get-list", "contract/get-by-id", "contract/put", "contract/delete", "contract/import-offer/{offerId}", "contract/sales-approve", "contract/chief-approve", "contract/production-approve"
+        "e2e_tests_created": true,
+        "e2e_tests_passed": true,
+        "verified_at": "2026-04-02T16:30:00Z",
+        "actual_routes": {
+          "offer": {
+            "list": "GET /api/offer/list?pageNumber=1&pageSize=20[&status=5][&keyword=xxx]",
+            "by-id": "GET /api/offer/by-id?id={id}",
+            "post": "POST /api/offer/post",
+            "lab-price": "PUT /api/offer/lab-price",
+            "saler-price": "PUT /api/offer/saler-price",
+            "tech-review": "PUT /api/offer/tech-review",
+            "saler-review": "PUT /api/offer/saler-review",
+            "boss-review": "PUT /api/offer/boss-review"
+          },
+          "contract": {
+            "list": "GET /api/contract/list?pageNumber=1&pageSize=20",
+            "by-id": "GET /api/contract/by-id?id={id}",
+            "post": "POST /api/contract/post",
+            "put": "PUT /api/contract/put?id={id}",
+            "delete": "DELETE /api/contract/delete?id={id}",
+            "import-offer": "POST /api/contract/import-offer/{offerId}",
+            "sales-approve": "PUT /api/contract/sales-approve",
+            "chief-approve": "PUT /api/contract/chief-approve",
+            "production-approve": "PUT /api/contract/production-approve"
+          }
+        },
+        "migrations_applied": [
+          "AddOfferTables (Offer/OfferItem/OfferComment)",
+          "AddContractTables (Contract/ContractColor)"
+        ],
+        "review": {
+          "last_review_at": "2026-04-02T15:00:00Z",
+          "reviewer": "superpowers:code-reviewer",
+          "status": "passed",
+          "issues": {
+            "critical": 1,
+            "important": 3,
+            "minor": 0
+          },
+          "fixed_issues": [
+            "Login field userName→username to match project convention (Critical)",
+            "Query params pn/ps→pageNumber/pageSize to match backend DTO (Important)",
+            "Added Swagger JSON spec endpoint verification for offer/contract paths (Important)",
+            "Added 3 negative tests: state skip, non-existent entity, import uncompleted offer (Important)"
           ]
         }
       }
