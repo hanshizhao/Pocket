@@ -423,12 +423,13 @@
         }
       ],
       "test_file": "tests/e2e/feat-022-frontend-offer.spec.ts",
-      "status": "pending",
+      "status": "passed",
+      "completed_at": "2026-04-02T18:30:00Z",
       "failure_info": null,
       "verification": {
         "api_routes_checked": true,
-        "e2e_tests_created": false,
-        "e2e_tests_passed": false,
+        "e2e_tests_created": true,
+        "e2e_tests_passed": true,
         "required_tests": [
           "offer_list_page_access",
           "offer_tab_switch",
@@ -439,7 +440,30 @@
           "offer_tech_review",
           "offer_search",
           "offer_delete"
-        ]
+        ],
+        "verified_at": "2026-04-02T18:30:00Z",
+        "verify_fixes": [
+          "Fixed Tab selector: use .t-tabs__nav-item-text-wrapper to avoid matching status tags in table",
+          "Fixed 创建页 selector: use .t-card__header to avoid matching sidebar menu",
+          "Fixed OfferItemForm editable prop: use withDefaults to set editable=true (Vue 3 undefined prop caused v-if=false)"
+        ],
+        "review": {
+          "last_review_at": "2026-04-02T17:00:00Z",
+          "reviewer": "superpowers:code-reviewer",
+          "status": "passed",
+          "issues": {
+            "critical": 0,
+            "important": 0,
+            "minor": 0
+          },
+          "fixed_issues": [
+            "Changed grouped tabs to individual status tabs (7 tabs) for correct server-side pagination — no more client-side filtering (Important)",
+            "Set activeTab explicitly in onTabChange before fetchData to prevent timing issue with v-model (Important)",
+            "Added invalid ID guard in Detail.vue — redirects to list on NaN/non-positive ID (Minor)",
+            "Fixed salerPrice initialization to use item.salerPrice instead of item.labPrice (Minor)",
+            "Adjusted OfferItemForm column spans from 4+4+4+4+4 to 5+5+4+5+3 for better space usage (Minor)"
+          ]
+        }
       }
     },
     {
