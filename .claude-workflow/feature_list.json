@@ -407,12 +407,12 @@
         }
       ],
       "test_file": "tests/e2e/feat-038-frontend-warehouse-consumption.spec.ts",
-      "status": "pending",
+      "status": "passed",
       "failure_info": null,
       "verification": {
-        "api_routes_checked": false,
-        "e2e_tests_created": false,
-        "e2e_tests_passed": false,
+        "api_routes_checked": true,
+        "e2e_tests_created": true,
+        "e2e_tests_passed": true,
         "required_tests": [
           "quality_sidebar_menu",
           "warehouse_page_access",
@@ -420,6 +420,27 @@
           "consumption_page_access",
           "consumption_entry_form",
           "warehouse_list_display"
+        ]
+      },
+      "review": {
+        "last_review_at": "2026-04-03T00:00:00Z",
+        "reviewer": "superpowers:code-reviewer",
+        "status": "passed",
+        "rounds": 2,
+        "issues": {
+          "critical": 0,
+          "important": 0,
+          "minor": 3
+        },
+        "fixes_applied": [
+          "I1: EntryForm 添加 editData prop，编辑模式加载现有记录数据",
+          "I2: 提取 useColorSelector composable 消除重复代码",
+          "I3: ConsumptionFormDisplayItem 移至 consumptionModel.ts",
+          "I4: 消耗统计页添加编辑按钮 + 编辑对话框",
+          "I5: rollFirstGrade/rollCount 添加 > 0 验证",
+          "S4: E2E 测试添加警告消息断言",
+          "S6: fetchConsumption + fetchCostDetail 改为 Promise.all",
+          "后端: ConsumptionAppService pn/ps → pageNumber/pageSize 参数名统一"
         ]
       }
     },

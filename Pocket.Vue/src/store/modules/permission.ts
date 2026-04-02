@@ -42,6 +42,7 @@ export const usePermissionStore = defineStore('permission', {
     routers: [],
     removeRoutes: [],
     asyncRoutes: [],
+    isRoutesBuilt: false,
   }),
   actions: {
     async initRoutes() {
@@ -75,6 +76,7 @@ export const usePermissionStore = defineStore('permission', {
 
         // 使用 transformObjectToRoute 处理路由组件
         this.asyncRoutes = routeItems.length > 0 ? transformObjectToRoute(routeItems) : [];
+        this.isRoutesBuilt = true;
         await this.initRoutes();
         return this.asyncRoutes;
       } catch (error) {
@@ -90,6 +92,7 @@ export const usePermissionStore = defineStore('permission', {
         }
       });
       this.asyncRoutes = [];
+      this.isRoutesBuilt = false;
     },
   },
 });

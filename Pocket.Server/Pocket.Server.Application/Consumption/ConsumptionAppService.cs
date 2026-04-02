@@ -43,9 +43,9 @@ public class ConsumptionAppService : IDynamicApiController
 
     [Authorize]
     [HttpGet("list")]
-    public Core.Models.PageOutput<ConsumptionOutput> GetList([FromQuery] long? colorId, [FromQuery] int pn = 1, [FromQuery] int ps = 20)
+    public Core.Models.PageOutput<ConsumptionOutput> GetList([FromQuery] long? colorId, [FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20)
     {
-        return _consumptionService.GetList(colorId, pn, ps);
+        return _consumptionService.GetList(colorId, pageNumber, pageSize);
     }
 
     [Authorize]
