@@ -171,6 +171,81 @@
             合同服务实现 — CRUD + 从报价导入 + 3 步审核
             </summary>
         </member>
+        <member name="T:Pocket.Server.Application.Dashboard.DashboardAppService">
+            <summary>
+            数据报表看板 API 服务
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Dashboard.Dtos.ConsumptionSummary">
+            <summary>
+            消耗汇总
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Dashboard.Dtos.TopMaterial">
+            <summary>
+            TOP10 物料用量
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Dashboard.Dtos.DailyConsumption">
+            <summary>
+            每日消耗趋势
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Dashboard.Dtos.SalesDetailRow">
+            <summary>
+            销售明细分页行
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Dashboard.Dtos.ProductionDetailRow">
+            <summary>
+            生产明细分页行
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Dashboard.Dtos.ConsumptionDetailRow">
+            <summary>
+            消耗明细分页行
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Dashboard.Dtos.ProductionSummary">
+            <summary>
+            生产汇总
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Dashboard.Dtos.DailyInputTrend">
+            <summary>
+            每日投坯量趋势
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Dashboard.Dtos.DailyFirstGradeRate">
+            <summary>
+            每日一等品率
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Dashboard.Dtos.SalesSummary">
+            <summary>
+            销售汇总
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Dashboard.Dtos.MonthlyTrend">
+            <summary>
+            月度趋势
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Dashboard.Dtos.CustomerDistribution">
+            <summary>
+            客户分布
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Dashboard.Services.DashboardService">
+            <summary>
+            数据报表看板服务实现 — 3 汇总 + 3 明细 + 成本构成
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Dashboard.Services.IDashboardService">
+            <summary>
+            数据报表看板服务接口
+            </summary>
+        </member>
         <member name="T:Pocket.Server.Application.Equipment.Dtos.EquipmentInput">
             <summary>
             设备新增/编辑输入
