@@ -1844,6 +1844,51 @@
             重置密码
             </summary>
         </member>
+        <member name="T:Pocket.Server.Application.Warehouse.Dtos.DailyReportOutput">
+            <summary>
+            每日入库汇总报告
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Warehouse.Dtos.WarehouseEntryInput">
+            <summary>
+            质检入库录入输入
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Warehouse.Dtos.WarehouseEntryInput.EntryDate">
+            <summary>
+            入库日期（可选，不填则使用服务器当前时间）
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Warehouse.Dtos.WarehouseEntryOutput">
+            <summary>
+            质检入库记录输出
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Warehouse.Dtos.WarehouseEntryQueryInput">
+            <summary>
+            质检入库查询输入
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Warehouse.Services.IWarehouseService">
+            <summary>
+            质检入库服务接口
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Warehouse.Services.WarehouseService">
+            <summary>
+            质检入库服务实现 — 入库 CRUD + ContractColor 累计数据自动回写
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Warehouse.Services.WarehouseService.UpdateColorCumulative(System.Int64)">
+            <summary>
+            回写 ContractColor 累计数据（含乐观并发控制 + 最多 3 次重试）
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Warehouse.WarehouseAppService">
+            <summary>
+            质检入库 API 服务
+            </summary>
+        </member>
         <member name="T:Pocket.Server.Application.Weighing.Dtos.WeighingRecordOutput">
             <summary>
             称料记录输出

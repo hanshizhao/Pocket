@@ -85,4 +85,11 @@ public class ContractColorOutput
     public string InputQty { get; set; }
     public decimal? PreQuotePrice { get; set; }
     public decimal? OrderPrice { get; set; }
+
+    // P5 质量成本字段
+    public decimal CumulativeTotal { get; set; }
+    public decimal CumulativeFirstGrade { get; set; }
+    public decimal Cost { get; set; }
+    public decimal? OtherCost { get; set; }
+    public string CompletionStatus { get; set; }
 }

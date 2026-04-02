@@ -350,7 +350,12 @@ public class ContractService : IContractService, IScoped
             DemandQty = cc.DemandQty,
             InputQty = cc.InputQty,
             PreQuotePrice = cc.PreQuotePrice,
-            OrderPrice = cc.OrderPrice
+            OrderPrice = cc.OrderPrice,
+            CumulativeTotal = cc.CumulativeTotal,
+            CumulativeFirstGrade = cc.CumulativeFirstGrade,
+            Cost = cc.Cost,
+            OtherCost = cc.OtherCost,
+            CompletionStatus = cc.CompletionStatus
         }).ToList() ?? []
     };
 
@@ -412,7 +417,12 @@ public class ContractService : IContractService, IScoped
             DemandQty = cc.DemandQty,
             InputQty = cc.InputQty,
             PreQuotePrice = cc.PreQuotePrice,
-            OrderPrice = cc.OrderPrice
+            OrderPrice = cc.OrderPrice,
+            CumulativeTotal = cc.CumulativeTotal,
+            CumulativeFirstGrade = cc.CumulativeFirstGrade,
+            Cost = cc.Cost,
+            OtherCost = cc.OtherCost,
+            CompletionStatus = cc.CompletionStatus
         }).ToList() ?? []
     };
 }
