@@ -10,7 +10,7 @@
 
 | ID | 描述 | 类别 | 状态 | 测试类型 |
 |----|------|------|------|----------|
-| FEAT-033 | WarehouseEntry + MaterialConsumption 实体（2 个实体 + 2 个配置） | 后端 | pending | static |
+| FEAT-033 | WarehouseEntry + MaterialConsumption 实体（2 个实体 + 2 个配置） | 后端 | passed | static |
 | FEAT-034 | WarehouseService（质检入库 + 累计数据自动回写） | 后端 | pending | api_runtime |
 | FEAT-035 | ConsumptionService（物料消耗 + 成本自动核算） | 后端 | pending | api_runtime |
 | FEAT-036 | DashboardService（销售/生产/消耗报表聚合查询） | 后端 | pending | api_runtime |
@@ -33,9 +33,9 @@ FEAT-033 → FEAT-035 ──→ FEAT-037
 ## 统计
 
 - **总功能数**: 8
-- **已完成**: 0
+- **已完成**: 1
 - **进行中**: 0
-- **待开始**: 8
+- **待开始**: 7
 - **后端任务**: 5 (FEAT-033~037)
 - **前端任务**: 2 (FEAT-038~039)
 - **集成测试**: 1 (FEAT-040)
@@ -43,3 +43,6 @@ FEAT-033 → FEAT-035 ──→ FEAT-037
 ## 更新日志
 
 - **2026-04-02**: 初始化 P5 工作流，定义 FEAT-033~040 功能清单
+- **2026-04-02**: FEAT-033 代码实现完成，待审查
+- **2026-04-02**: FEAT-033 审查通过（2 轮）。第 1 轮发现 4 Important + 4 Minor 问题，修复 3 项（EntryDate→DateTimeOffset、2 个 Config 添加导航属性配置）；第 2 轮 0 Critical/Important，1 Minor（多余 #pragma）已清理。审查状态：PASSED
+- **2026-04-03**: FEAT-033 验证通过（7/7 static 测试）。修复测试链式调用 bug 后全部通过。验证状态：PASSED

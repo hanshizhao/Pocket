@@ -19,5 +19,15 @@ public class ContractColorConfig : IEntityTypeConfiguration<ContractColor>
         builder.Property(cc => cc.AccumulatedInput).HasMaxLength(50);
         builder.Property(cc => cc.FirstGradeRate).HasMaxLength(50);
         builder.Property(cc => cc.SchedulingStatus).HasMaxLength(20);
+
+        // P5 新增字段
+        builder.Property(cc => cc.CompletionStatus).HasMaxLength(20);
+        builder.Property(cc => cc.CumulativeTotal).HasPrecision(18, 2);
+        builder.Property(cc => cc.CumulativeFirstGrade).HasPrecision(18, 2);
+        builder.Property(cc => cc.Cost).HasPrecision(18, 2);
+        builder.Property(cc => cc.OtherCost).HasPrecision(18, 2);
+
+        // 乐观并发标记
+        builder.Property(cc => cc.RowVersion).IsRowVersion().IsConcurrencyToken();
     }
 }
