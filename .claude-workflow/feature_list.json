@@ -481,18 +481,33 @@
         }
       ],
       "test_file": "tests/e2e/feat-030-frontend-formula.spec.ts",
-      "status": "pending",
+      "status": "passed",
       "failure_info": null,
+      "completed_at": "2026-04-02T19:30:00Z",
       "verification": {
         "api_routes_checked": true,
-        "e2e_tests_created": false,
-        "e2e_tests_passed": false,
+        "e2e_tests_created": true,
+        "e2e_tests_passed": true,
         "required_tests": [
           "formula_list_page_access",
           "formula_tab_switch",
           "formula_create_page_display",
           "formula_detail_page_display",
           "formula_search"
+        ],
+        "verified_at": "2026-04-02T19:30:00Z"
+      },
+      "review": {
+        "last_review_at": "2026-04-02T19:00:00Z",
+        "reviewer": "superpowers:code-reviewer",
+        "status": "passed",
+        "issues": {
+          "critical": 0,
+          "important": 0,
+          "minor": 0
+        },
+        "fixes_applied": [
+          "C1: 导入模板弹窗改为显示处方列表（getFormulaList）替代合同列表，添加订单号/客户/色位/类型/状态/导入操作列，过滤当前色位处方"
         ]
       }
     },
