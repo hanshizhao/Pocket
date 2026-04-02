@@ -106,6 +106,61 @@
             <param name="userId">用户 ID</param>
             <returns>用户信息</returns>
         </member>
+        <member name="T:Pocket.Server.Application.Consumption.ConsumptionAppService">
+            <summary>
+            物料消耗 API 服务
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Consumption.Dtos.ConsumptionInput">
+            <summary>
+            物料消耗批量录入输入
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Consumption.Dtos.ConsumptionItemInput">
+            <summary>
+            单条物料消耗项
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Consumption.Dtos.ConsumptionItemInput.MaterialPrice">
+            <summary>
+            物料单价（可选，不填则从物料主数据获取 UnitPrice）
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Consumption.Dtos.ConsumptionOutput">
+            <summary>
+            物料消耗记录输出
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Consumption.Dtos.ConsumptionUpdateInput">
+            <summary>
+            物料消耗单条更新输入（PUT）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Consumption.Dtos.ConsumptionUpdateInput.MaterialPrice">
+            <summary>
+            物料单价（可选，不填则从物料主数据获取 UnitPrice）
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Consumption.Dtos.CostDetailOutput">
+            <summary>
+            成本明细输出
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Consumption.Dtos.CostItem">
+            <summary>
+            成本明细项
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Consumption.Services.ConsumptionService">
+            <summary>
+            物料消耗服务实现 — 批量录入消耗 + ContractColor.Cost 自动核算
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Consumption.Services.IConsumptionService">
+            <summary>
+            物料消耗服务接口
+            </summary>
+        </member>
         <member name="T:Pocket.Server.Application.Contract.ContractAppService">
             <summary>
             合同管理 API 服务

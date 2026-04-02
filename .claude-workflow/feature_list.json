@@ -141,6 +141,7 @@
       "priority": "high",
       "test_type": "api_runtime",
       "description": "后端服务 — ConsumptionService（物料消耗录入 + 成本自动核算）",
+      "status": "passed",
       "acceptance_criteria": [
         "Consumption DTOs 已创建（ConsumptionInput/ConsumptionItemInput/ConsumptionOutput/CostDetailOutput/CostItem）",
         "IConsumptionService + ConsumptionService 已创建（批量录入消耗，校验 Contract.Status==3 已审核 → 自动重算 ContractColor.Cost）",
@@ -179,12 +180,12 @@
         }
       ],
       "test_file": "tests/api-runtime/feat-035-consumption-service.spec.ts",
-      "status": "pending",
       "failure_info": null,
       "verification": {
-        "api_routes_checked": false,
-        "e2e_tests_created": false,
-        "e2e_tests_passed": false,
+        "api_routes_checked": true,
+        "e2e_tests_created": true,
+        "e2e_tests_passed": true,
+        "verified_at": "2026-04-03T00:00:00Z",
         "api_routes": {
           "base": "/api/consumption",
           "endpoints": [
@@ -196,6 +197,25 @@
             "recalculate"
           ]
         }
+      },
+      "review": {
+        "last_review_at": "2026-04-03T00:00:00Z",
+        "reviewer": "superpowers:code-reviewer",
+        "status": "passed",
+        "rounds": 2,
+        "issues": {
+          "critical": 0,
+          "important": 0,
+          "minor": 0
+        },
+        "fixes_applied": [
+          "C1: Delete 改为软删除 (IsDeleted=true)",
+          "C2: Update 方法添加 Contract.Status==3 校验",
+          "I1: GetCostDetail TotalCost 包含 OtherCost",
+          "I2: ConsumedQty > 0 和 MaterialPrice >= 0 验证",
+          "I3: RecalculateCost 添加乐观并发重试 (3次)",
+          "S4: GetCurrentUser() 无声明时抛出异常"
+        ]
       }
     },
     {
