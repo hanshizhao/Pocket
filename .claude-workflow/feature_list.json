@@ -501,12 +501,13 @@
         }
       ],
       "test_file": "tests/e2e/feat-039-frontend-dashboard.spec.ts",
-      "status": "pending",
+      "status": "passed",
       "failure_info": null,
       "verification": {
-        "api_routes_checked": false,
-        "e2e_tests_created": false,
-        "e2e_tests_passed": false,
+        "api_routes_checked": true,
+        "e2e_tests_created": true,
+        "e2e_tests_passed": true,
+        "verified_at": "2026-04-03T00:00:00Z",
         "required_tests": [
           "quality_dashboard_page_access",
           "dashboard_sales_tab_line_chart",
@@ -522,7 +523,28 @@
           "dashboard_consumption_tab_detail_table",
           "dashboard_tab_switch",
           "dashboard_date_picker",
-          "dashboard_charts_resize"
+          "dashboard_charts_resize",
+          "dashboard_consumption_row_click_cost_breakdown"
+        ]
+      },
+      "review": {
+        "last_review_at": "2026-04-03T00:00:00Z",
+        "reviewer": "superpowers:code-reviewer",
+        "status": "passed",
+        "rounds": 3,
+        "issues": {
+          "critical": 0,
+          "important": 0,
+          "minor": 0
+        },
+        "fixes_applied": [
+          "I1: Chart.vue 添加 chartRef watch 支持 v-if/tab 切换后重新初始化",
+          "I2: DashboardSummaryQuery.materialType 从 string 改为 number 匹配后端",
+          "I3: 所有 catch(e:any) 改为 catch(e:unknown) + instanceof Error 类型缩窄",
+          "I4: onTabChange 参数类型从 string|number 收窄为 string",
+          "S1: 分页处理函数添加 PageChangeContext 接口替代 any",
+          "S2: onConsumptionRowClick 添加 RowClickContext 接口替代 any",
+          "S3: E2E 测试新增 #16 行点击成本构成弹窗验证"
         ]
       }
     },

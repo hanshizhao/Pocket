@@ -24,6 +24,12 @@ export default [
         component: () => import('@/pages/quality/consumption/index.vue'),
         meta: { title: '消耗统计' },
       },
+      {
+        path: 'dashboard',
+        name: 'QualityDashboard',
+        component: () => import('@/pages/quality/dashboard/index.vue'),
+        meta: { title: '数据报表' },
+      },
     ],
   },
 ];
