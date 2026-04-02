@@ -397,12 +397,34 @@
         }
       ],
       "test_file": "tests/api-runtime/feat-029-production-migration.spec.ts",
-      "status": "pending",
+      "status": "passed",
       "failure_info": null,
       "verification": {
         "api_routes_checked": true,
-        "e2e_tests_created": false,
-        "e2e_tests_passed": false
+        "e2e_tests_created": true,
+        "e2e_tests_passed": true,
+        "verified_at": "2026-04-02T18:00:00Z"
+      },
+      "review": {
+        "last_review_at": "2026-04-02T17:00:00Z",
+        "reviewer": "superpowers:code-reviewer",
+        "status": "passed",
+        "issues": {
+          "critical": 0,
+          "important": 0,
+          "minor": 0
+        },
+        "fixes_applied": [
+          "I2: Test case 11 build verification 改用 execSync exit code 代替中文字符串匹配，支持多语言环境",
+          "I3: require('child_process') 移至文件顶部 ES module import",
+          "I4: Test case 10/11 增加错误消息内容验证 (errors/message/errorMsg)",
+          "S2: Test case 2 改用正则验证 IsDeleted→ProductionPlan、SchedulingStatus→ContractColor 的列分配",
+          "S3: 新增 Test 6 (Formula create 验证) 和 Test 12 (Weighing task 验证)，覆盖验收标准中的 create/makeAsUsed 要求",
+          "S4: Swagger 测试增加 HTTP method 验证，确保每个端点注册了正确的 GET/POST/PUT/DELETE 方法",
+          "S5: 修正 Swagger 测试中的 HTTP method 映射（delete→DELETE, use/complete→PUT）",
+          "S6: 修正 toContain→toHaveProperty 以正确检查 Swagger paths 对象的属性",
+          "S7: 修正 ProductionPlanExtras 迁移验证正则，使用 [\\s\\S]*? 匹配跨行的 name/table 属性"
+        ]
       }
     },
     {
