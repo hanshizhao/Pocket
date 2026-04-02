@@ -1,204 +1,96 @@
 {
-  "module": "phase4-production",
-  "source": "docs/superpowers/plans/phase4-production.md",
-  "description": "P4 生产流程 — 处方管理（染色配方）+ 生产计划（排产）+ 称料管理（染料/助剂称量）",
+  "module": "phase5-quality-cost",
+  "source": "docs/superpowers/plans/phase5-quality-cost.md",
+  "description": "P5 质量成本 — 质检入库（累计回写）+ 消耗统计（成本核算）+ 数据报表看板（ECharts）",
   "features": [
     {
-      "id": "FEAT-025",
+      "id": "FEAT-033",
       "plan_task": "Task 1",
       "category": "后端",
       "priority": "high",
       "test_type": "static",
-      "description": "后端实体 — Formula / FormulaDye / FormulaAuxiliary / FormulaCorrection / ProcessExecutionSheet",
+      "description": "后端实体 — WarehouseEntry（质检入库）+ MaterialConsumption（物料消耗）",
       "acceptance_criteria": [
-        "Formula 实体已创建（继承 BaseEntity，关联合同颜色、处方类型、工艺参数、染料/化助料导航属性）",
-        "FormulaDye 实体已创建（FormulaId 外键，MaterialId，浓度/用量/原始浓度）",
-        "FormulaAuxiliary 实体已创建（FormulaId 外键，MaterialId，用量）",
-        "FormulaCorrection 实体已创建（FormulaDyeId 外键，MaterialId，系数/修正浓度/状态）",
-        "ProcessExecutionSheet 实体已创建（FormulaId 唯一索引，工艺执行参数）",
-        "5 个 Fluent API 配置文件已创建（索引、级联删除、精度配置）",
+        "WarehouseEntry 实体已创建（ContractId, ColorId, RollFirstGrade, RollCount, GradedProduct, SeparateFabric, Rework, InternalTransfer, MillDowngrade, EdgeFabric, PendingRedye, RedyeReason, GradeReason, OperatorName, EntryDate; 导航属性: Contract, Color）",
+        "MaterialConsumption 实体已创建（ColorId, MaterialId, MaterialPrice, ConsumedQty, OperatorName; 导航属性: Color, Material）",
+        "2 个 Fluent API 配置文件已创建（WarehouseEntry: ContractId+ColorId 复合索引, EntryDate 索引; MaterialConsumption: ColorId 索引, IsDeleted 全局查询过滤器）",
         "dotnet build 成功"
       ],
       "implementation_steps": [
         {
           "step": 1,
-          "action": "创建 Formula 实体",
-          "file": "Pocket.Server/Pocket.Server.EntityFramework.Core/Entities/Formula.cs",
-          "code_hint": "public class Formula : BaseEntity { OrderNo, ColorId, Customer, Spec, Shade, LightSource, BatchCount, GreyFabric, Equipment, Speed, Type(轧染/卷染/溢流), Volume(decimal?), SemiContinuous, LevelingAgentTime, MotherAlkali, InsurancePowder, FluePowder, Catalyst, FixingAgentTime, AntiWrinkle, WhiteningAgent, SampleRemark, Rework, SampleApproval, Status(0未完成/1已完成/2已使用), PostDate; Nav: Color, Dyes, Auxiliaries, ExecutionSheet }"
+          "action": "创建 WarehouseEntry 实体",
+          "file": "Pocket.Server/Pocket.Server.EntityFramework.Core/Entities/WarehouseEntry.cs",
+          "code_hint": "public class WarehouseEntry : BaseEntity { ContractId, OrderNo, ColorId, ColorName, RollFirstGrade(decimal), RollCount(decimal), GradedProduct(decimal?), SeparateFabric(decimal?), Rework(string?), InternalTransfer(decimal?), MillDowngrade(decimal?), EdgeFabric(decimal?), PendingRedye(decimal?), RedyeReason(string?), GradeReason(string?), OperatorName, EntryDate(DateTime); Nav: Contract, Color }"
         },
         {
           "step": 2,
-          "action": "创建 FormulaDye 实体",
-          "file": "Pocket.Server/Pocket.Server.EntityFramework.Core/Entities/FormulaDye.cs",
-          "code_hint": "public class FormulaDye : BaseEntity { FormulaId, MaterialId, Usage(decimal), Concentration(decimal), OriginalConc(decimal?); Nav: Formula, Material }"
+          "action": "创建 MaterialConsumption 实体",
+          "file": "Pocket.Server/Pocket.Server.EntityFramework.Core/Entities/MaterialConsumption.cs",
+          "code_hint": "public class MaterialConsumption : BaseEntity { ColorId, MaterialId, MaterialPrice(decimal), ConsumedQty(decimal), OperatorName(string?); Nav: Color, Material }"
         },
         {
           "step": 3,
-          "action": "创建 FormulaAuxiliary 实体",
-          "file": "Pocket.Server/Pocket.Server.EntityFramework.Core/Entities/FormulaAuxiliary.cs",
-          "code_hint": "public class FormulaAuxiliary : BaseEntity { FormulaId, MaterialId, Usage(decimal); Nav: Formula, Material }"
+          "action": "创建 2 个 Fluent API 配置文件",
+          "file": "Pocket.Server/Pocket.Server.EntityFramework.Core/Configs/WarehouseEntryConfig.cs",
+          "code_hint": "WarehouseEntryConfig: ContractId+ColorId 复合索引, EntryDate 索引; MaterialConsumptionConfig: ColorId 索引, MaterialId 索引, HasQueryFilter(IsDeleted==false)"
         },
         {
           "step": 4,
-          "action": "创建 FormulaCorrection 实体",
-          "file": "Pocket.Server/Pocket.Server.EntityFramework.Core/Entities/FormulaCorrection.cs",
-          "code_hint": "public class FormulaCorrection : BaseEntity { FormulaDyeId, MaterialId, Coefficient(decimal), CorrectedConc(decimal), Status(string?), CreatedTime; Nav: FormulaDye, Material }"
-        },
-        {
-          "step": 5,
-          "action": "创建 ProcessExecutionSheet 实体",
-          "file": "Pocket.Server/Pocket.Server.EntityFramework.Core/Entities/ProcessExecutionSheet.cs",
-          "code_hint": "public class ProcessExecutionSheet : BaseEntity { FormulaId, VacuumTemp, PHValue, MaterialQty, CombinedQty, LiquidQty, PostTreat1/2/3, EmptyMethod, Level, WaterPressure, OperatorName, OperationDate; Nav: Formula }"
-        },
-        {
-          "step": 6,
-          "action": "创建 5 个 Fluent API 配置文件",
-          "file": "Pocket.Server/Pocket.Server.EntityFramework.Core/Configs/FormulaConfig.cs",
-          "code_hint": "FormulaConfig: ColorId索引, Status索引; FormulaDyeConfig: FormulaId索引+级联删除, MaterialId索引, Usage/Concentration精度(18,4); FormulaAuxiliaryConfig: FormulaId索引+级联删除; FormulaCorrectionConfig: FormulaDyeId索引; ProcessExecutionSheetConfig: FormulaId唯一索引"
-        },
-        {
-          "step": 7,
           "action": "验证编译",
           "file": "",
           "code_hint": "cd Pocket.Server && dotnet build",
           "verify_command": "cd Pocket.Server && dotnet build"
         }
       ],
-      "test_file": "tests/static/feat-025-formula-entities.spec.ts",
-      "status": "passed",
+      "test_file": "tests/static/feat-033-warehouse-consumption-entities.spec.ts",
+      "status": "pending",
       "failure_info": null,
       "verification": {
         "api_routes_checked": false,
-        "e2e_tests_created": true,
-        "e2e_tests_passed": true,
-        "verified_at": "2026-04-02T00:00:00Z"
-      },
-      "review": {
-        "last_review_at": "2026-04-02T00:00:00Z",
-        "reviewer": "superpowers:code-reviewer",
-        "status": "passed",
-        "issues": {
-          "critical": 0,
-          "important": 0,
-          "minor": 0
-        }
+        "e2e_tests_created": false,
+        "e2e_tests_passed": false
       }
     },
     {
-      "id": "FEAT-026",
+      "id": "FEAT-034",
       "plan_task": "Task 2",
       "category": "后端",
       "priority": "high",
-      "test_type": "static",
-      "description": "后端实体 — ProductionPlan / WeighingRecord / WeighingDetail / WeighingTask",
-      "acceptance_criteria": [
-        "ProductionPlan 实体已创建（PlanDate, ContractId, ColorId, 投坯数量等）",
-        "WeighingRecord 实体已创建（DocumentNo, FormulaId, Status 0~−9, 称料明细导航属性）",
-        "WeighingDetail 实体已创建（DocumentNo, MaterialId, 浓度/计划/实际用量）",
-        "WeighingTask 实体已创建（WorkId, OrderNo, ColorId, BinQuantities JSON, 状态等）",
-        "4 个 Fluent API 配置文件已创建",
-        "dotnet build 成功"
-      ],
-      "e2e_tests_created": true,
-      "implementation_steps": [
-        {
-          "step": 1,
-          "action": "创建 ProductionPlan 实体",
-          "file": "Pocket.Server/Pocket.Server.EntityFramework.Core/Entities/ProductionPlan.cs",
-          "code_hint": "public class ProductionPlan : BaseEntity { PlanDate, ContractId, ColorId, CustomerName, OrderNo, Spec, ColorName, DemandQty(decimal?), InputQty(decimal), Remark }"
-        },
-        {
-          "step": 2,
-          "action": "创建 WeighingRecord 实体",
-          "file": "Pocket.Server/Pocket.Server.EntityFramework.Core/Entities/WeighingRecord.cs",
-          "code_hint": "public class WeighingRecord : BaseEntity { DocumentNo(唯一), FormulaId, ColorId, DisplayQty(decimal?), ActualQty(decimal), OperatorId, OperatorName, Status(0已发送/1已接收/2已完成/-1终止/-9撤回), SubmitTime, CompleteTime; Nav: Formula, Details }"
-        },
-        {
-          "step": 3,
-          "action": "创建 WeighingDetail 实体",
-          "file": "Pocket.Server/Pocket.Server.EntityFramework.Core/Entities/WeighingDetail.cs",
-          "code_hint": "public class WeighingDetail : BaseEntity { DocumentNo, MaterialId, Concentration(decimal), PlannedQty(decimal), ActualQty(decimal?); Nav: Material }"
-        },
-        {
-          "step": 4,
-          "action": "创建 WeighingTask 实体",
-          "file": "Pocket.Server/Pocket.Server.EntityFramework.Core/Entities/WeighingTask.cs",
-          "code_hint": "public class WeighingTask : BaseEntity { WorkId(唯一), OrderNo, ColorId, ColorName, EquipmentName, PlanQty(decimal?), BinQuantities(JSON string), Status, OperatorId, OperatorName, PrintCount, SubmitTime }"
-        },
-        {
-          "step": 5,
-          "action": "创建 4 个 Fluent API 配置文件",
-          "file": "Pocket.Server/Pocket.Server.EntityFramework.Core/Configs/ProductionPlanConfig.cs",
-          "code_hint": "ProductionPlanConfig: PlanDate索引, ContractId+ColorId组合索引; WeighingRecordConfig: DocumentNo唯一索引, FormulaId索引; WeighingDetailConfig: DocumentNo索引; WeighingTaskConfig: WorkId唯一索引, ColorId索引"
-        },
-        {
-          "step": 6,
-          "action": "验证编译",
-          "file": "",
-          "code_hint": "cd Pocket.Server && dotnet build",
-          "verify_command": "cd Pocket.Server && dotnet build"
-        }
-      ],
-      "test_file": "tests/static/feat-026-production-weighing-entities.spec.ts",
-      "status": "passed",
-      "failure_info": null,
-      "verification": {
-        "api_routes_checked": false,
-        "e2e_tests_created": true,
-        "e2e_tests_passed": true,
-        "verified_at": "2026-04-02T00:00:00Z"
-      },
-      "review": {
-        "last_review_at": "2026-04-02T00:00:00Z",
-        "reviewer": "superpowers:code-reviewer",
-        "status": "passed",
-        "issues": {
-          "critical": 0,
-          "important": 0,
-          "minor": 0
-        }
-      }
-    },
-    {
-      "id": "FEAT-027",
-      "plan_task": "Task 3",
-      "category": "后端",
-      "priority": "high",
       "test_type": "api_runtime",
-      "description": "后端服务 — FormulaService（处方 CRUD + 用量计算 + 导入模板 + 投入生产 + 工艺执行单）",
+      "description": "后端服务 — WarehouseService（质检入库 + ContractColor 累计数据自动回写）",
       "acceptance_criteria": [
-        "Formula DTOs 已创建（FormulaInput/FormulaDyeInput/FormulaAuxiliaryInput/FormulaOutput 等）",
-        "IFormulaService + FormulaService 已创建（创建/修改/投入生产/导入模板/分页/详情/工艺执行单）",
-        "轧染用量自动计算：用量 = 浓度 × (毫升数 / 1000)",
-        "卷染/溢流：直接使用浓度值作为用量",
-        "创建处方时校验合同已审核（Status==3）",
-        "FormulaAppService 已创建，路由 /api/formula/*",
+        "WarehouseEntry DTOs 已创建（WarehouseEntryInput/Output/DailyReportOutput）",
+        "IWarehouseService + WarehouseService 已创建（创建入库记录 → 自动回写 ContractColor 累计数据）",
+        "入库量达到要货数量时，ContractColor.CompletionStatus 自动变为「已完结」",
+        "删除入库记录后自动重算累计数据",
+        "WarehouseAppService 已创建，路由 /api/warehouse/*",
         "dotnet build + 启动成功，Swagger 端点可见"
       ],
       "implementation_steps": [
         {
           "step": 1,
-          "action": "创建 Formula DTOs",
-          "file": "Pocket.Server/Pocket.Server.Application/Formula/Dtos/FormulaInput.cs",
-          "code_hint": "FormulaInput: ColorId, Type, Volume, 工艺参数字段, Dyes[], Auxiliaries[]; FormulaDyeInput: MaterialId, Concentration; FormulaAuxiliaryInput: MaterialId, Usage; FormulaOutput: Id, OrderNo, ColorId, ColorName, Customer, Spec, Type, Status, StatusText, Dyes[], Auxiliaries[], ExecutionSheet?, PostDate; ProcessExecutionSheetInput: VacuumTemp, PHValue, 等"
+          "action": "创建 WarehouseEntry DTOs",
+          "file": "Pocket.Server/Pocket.Server.Application/Warehouse/Dtos/WarehouseEntryInput.cs",
+          "code_hint": "WarehouseEntryInput: ContractId, ColorId, RollFirstGrade, RollCount, GradedProduct?, SeparateFabric?, Rework?, InternalTransfer?, MillDowngrade?, EdgeFabric?, PendingRedye?, RedyeReason?, GradeReason?; WarehouseEntryOutput: 所有字段+Id+OrderNo+ColorName+OperatorName+EntryDate; DailyReportOutput: Date, Entries[], TotalFirstGrade, TotalGraded"
         },
         {
           "step": 2,
-          "action": "创建 IFormulaService 接口",
-          "file": "Pocket.Server/Pocket.Server.Application/Formula/Services/IFormulaService.cs",
-          "code_hint": "Create(FormulaInput)→long; Import(sourceId, targetColorId)→long; Update(long, FormulaInput); MarkAsUsed(long); GetList(pn,ps,status?,keyword?)→PageOutput; GetById(long)→FormulaOutput; SaveExecutionSheet(long, ProcessExecutionSheetInput)"
+          "action": "创建 IWarehouseService + WarehouseService（含累计回写逻辑）",
+          "file": "Pocket.Server/Pocket.Server.Application/Warehouse/Services/IWarehouseService.cs",
+          "code_hint": "ITransient; Create(WarehouseEntryInput)→long: 校验合同已审核→创建记录→自动填充OrderNo/ColorName→UpdateColorCumulative; Update(long, WarehouseEntryInput): 更新记录→重算累计; Delete(long): 软删除→重算累计; GetList(pn,ps,startDate?,endDate?,contractId?)→PageOutput; GetById(long)→WarehouseEntryOutput; GetDailyReport(start,end)→List<DailyReportOutput>"
         },
         {
           "step": 3,
-          "action": "实现 FormulaService（含用量计算逻辑）",
-          "file": "Pocket.Server/Pocket.Server.Application/Formula/Services/FormulaService.cs",
-          "code_hint": "ITransient; 注入 IRepository<Formula/Contract/ContractColor>; Create: 校验合同已审核→创建Formula→处理Dye(轧染计算用量)→处理Auxiliary→判断Status; Import: 复制源处方Dye/Auxiliary到新颜色; MarkAsUsed: Status→2"
+          "action": "实现 UpdateColorCumulative 核心逻辑",
+          "file": "Pocket.Server/Pocket.Server.Application/Warehouse/Services/WarehouseService.cs",
+          "code_hint": "UpdateColorCumulative(colorId): 聚合该颜色所有未删除入库记录→CumulativeTotal=Sum(RollFirstGrade+GradedProduct+SeparateFabric+InternalTransfer+MillDowngrade+EdgeFabric)→CumulativeFirstGrade=Sum(RollFirstGrade)→判断CumulativeTotal>=DemandQty→CompletionStatus='已完结'/'未完结'"
         },
         {
           "step": 4,
-          "action": "创建 FormulaAppService",
-          "file": "Pocket.Server/Pocket.Server.Application/Formula/FormulaAppService.cs",
-          "code_hint": "IDynamicApiController; Post, Import/{sourceId}, Put, Use?id=, GetList, GetById, ExecutionSheet(PUT), Delete?id="
+          "action": "创建 WarehouseAppService",
+          "file": "Pocket.Server/Pocket.Server.Application/Warehouse/WarehouseAppService.cs",
+          "code_hint": "IDynamicApiController; Post, Put, Delete?id=, GetList, GetById?id=, DailyReport"
         },
         {
           "step": 5,
@@ -208,179 +100,172 @@
           "verify_command": "cd Pocket.Server && dotnet build"
         }
       ],
-      "test_file": "tests/api-runtime/feat-027-formula-service.spec.ts",
-      "status": "passed",
+      "test_file": "tests/api-runtime/feat-034-warehouse-service.spec.ts",
+      "status": "pending",
       "failure_info": null,
       "verification": {
-        "api_routes_checked": true,
-        "e2e_tests_created": true,
-        "e2e_tests_passed": true,
-        "verified_at": "2026-04-02T15:25:00Z",
+        "api_routes_checked": false,
+        "e2e_tests_created": false,
+        "e2e_tests_passed": false,
         "api_routes": {
-          "base": "/api/formula",
+          "base": "/api/warehouse",
           "endpoints": [
             "post",
-            "get-list",
-            "get-by-id",
             "put",
             "delete",
-            "import",
-            "complete",
-            "use",
-            "execution-sheet"
+            "list",
+            "get-by-id",
+            "daily-report"
           ]
         }
-      },
-      "review": {
-        "last_review_at": "2026-04-02T07:00:00Z",
-        "reviewer": "superpowers:code-reviewer",
-        "status": "passed",
-        "issues": {
-          "critical": 0,
-          "important": 0,
-          "minor": 0
-        },
-        "fixes_applied": [
-          "Create/Import 方法添加事务包装，确保原子性",
-          "Delete 改为软删除（IsDeleted=true），与 ContractService 惯例一致",
-          "Formula 实体添加 IsDeleted 属性 + HasQueryFilter",
-          "FormulaQueryInput 添加 ColorId 筛选",
-          "GetList 添加 IsDeleted 过滤，GetFormulaOrThrow 检查 IsDeleted",
-          "SaveExecutionSheet 状态守卫放宽至 Status >= 1（支持已使用状态编辑）"
-        ]
       }
     },
     {
-      "id": "FEAT-028",
-      "plan_task": "Task 4",
+      "id": "FEAT-035",
+      "plan_task": "Task 3",
       "category": "后端",
       "priority": "high",
       "test_type": "api_runtime",
-      "description": "后端服务 — ProductionPlanService + WeighingService（排产+称料+助剂称量）",
-      "e2e_tests_created": true,
+      "description": "后端服务 — ConsumptionService（物料消耗录入 + 成本自动核算）",
       "acceptance_criteria": [
-        "ProductionPlan DTOs 已创建（ProductionPlanInput/Output/UnscheduledColorOutput）",
-        "IProductionPlanService + ProductionPlanService 已创建（未排产颜色查询/批量创建/按日查询/取消）",
-        "排产时同步更新 ContractColor.SchedulingStatus",
-        "Weighing DTOs 已创建（WeighingRecordOutput/WeighingTaskInput/Output）",
-        "IWeighingService + WeighingService 已创建（从处方生成称料单/状态更新/助剂称量任务）",
-        "DocumentNo/WorkId 自动编号",
-        "AppServices 已创建，dotnet build + 启动成功"
+        "Consumption DTOs 已创建（ConsumptionInput/ConsumptionItemInput/ConsumptionOutput/CostDetailOutput/CostItem）",
+        "IConsumptionService + ConsumptionService 已创建（批量录入消耗 → 自动重算 ContractColor.Cost）",
+        "成本计算：Cost = Sum(ConsumedQty × MaterialPrice) + OtherCost",
+        "不填 MaterialPrice 时从物料主数据获取 UnitPrice",
+        "ConsumptionAppService 已创建，路由 /api/consumption/*",
+        "dotnet build + 启动成功，Swagger 端点可见"
       ],
       "implementation_steps": [
         {
           "step": 1,
-          "action": "创建 ProductionPlan DTOs",
-          "file": "Pocket.Server/Pocket.Server.Application/ProductionPlan/Dtos/ProductionPlanInput.cs",
-          "code_hint": "ProductionPlanInput: PlanDate, Items[{ColorId, InputQty, Remark}]; ProductionPlanOutput: Id, PlanDate, ContractId, ColorId, CustomerName, OrderNo, ColorName, DemandQty, InputQty; UnscheduledColorOutput: ContractId, ColorId, CustomerName, OrderNo, Spec, ColorName, DemandQty"
+          "action": "创建 Consumption DTOs",
+          "file": "Pocket.Server/Pocket.Server.Application/Consumption/Dtos/ConsumptionInput.cs",
+          "code_hint": "ConsumptionInput: ColorId, Items[]{MaterialId, ConsumedQty, MaterialPrice?}; ConsumptionItemInput: MaterialId, ConsumedQty(decimal), MaterialPrice(decimal?); ConsumptionOutput: Id, ColorId, MaterialId, MaterialName, MaterialPrice, ConsumedQty, OperatorName, CreatedTime; CostDetailOutput: ColorId, TotalCost, Items[]{MaterialName, ConsumedQty, UnitPrice, Subtotal}; CostItem: MaterialName, ConsumedQty, UnitPrice, Subtotal"
         },
         {
           "step": 2,
-          "action": "创建 IProductionPlanService + ProductionPlanService",
-          "file": "Pocket.Server/Pocket.Server.Application/ProductionPlan/Services/IProductionPlanService.cs",
-          "code_hint": "ITransient; GetUnscheduledColors()→List<UnscheduledColorOutput>; Create(PlanDate, List<ProductionPlanInput>)→同时更新ContractColor.SchedulingStatus; GetList(date?,pn,ps)→PageOutput; Delete(long)→恢复SchedulingStatus"
+          "action": "创建 IConsumptionService + ConsumptionService（含成本核算逻辑）",
+          "file": "Pocket.Server/Pocket.Server.Application/Consumption/Services/IConsumptionService.cs",
+          "code_hint": "ITransient; Create(ConsumptionInput): 校验合同已审核→遍历Items→查找物料→不填MaterialPrice则从物料主数据获取→Insert记录→RecalculateCost; RecalculateCost(colorId): Sum(ConsumedQty*MaterialPrice)→color.Cost=totalCost+OtherCost; Update(long, ConsumptionItemInput): 更新→重算; Delete(long): 软删除→重算; GetList(colorId?,pn,ps)→PageOutput; GetCostDetail(colorId)→CostDetailOutput"
         },
         {
           "step": 3,
-          "action": "创建 Weighing DTOs",
-          "file": "Pocket.Server/Pocket.Server.Application/Weighing/Dtos/WeighingRecordOutput.cs",
-          "code_hint": "WeighingRecordOutput: Id, DocumentNo, FormulaId, OrderNo, ColorName, DisplayQty, ActualQty, OperatorName, Status, StatusText, SubmitTime, Details[]; WeighingTaskInput: OrderNo, ColorId, EquipmentName, PlanQty, BinQuantities(JSON); WeighingTaskOutput: 所有字段"
+          "action": "创建 ConsumptionAppService",
+          "file": "Pocket.Server/Pocket.Server.Application/Consumption/ConsumptionAppService.cs",
+          "code_hint": "IDynamicApiController; Post, Put, Delete?id=, List, CostDetail?colorId=, Recalculate?colorId="
         },
         {
           "step": 4,
-          "action": "创建 IWeighingService + WeighingService",
-          "file": "Pocket.Server/Pocket.Server.Application/Weighing/Services/IWeighingService.cs",
-          "code_hint": "ITransient; GenerateFromFormula(formulaId)→long: 提取Dye明细→创建Record+Detail→生成DocumentNo(CL+日期+序号); UpdateStatus(id,status); GetList/GetById; CreateWeighingTask(input)→long: 校验槽位+总重量→生成WorkId(ZZ+日期+序号); GetRecentTasks(count); GetPrintData(id)"
-        },
-        {
-          "step": 5,
-          "action": "创建 ProductionPlanAppService + WeighingAppService",
-          "file": "Pocket.Server/Pocket.Server.Application/ProductionPlan/ProductionPlanAppService.cs",
-          "code_hint": "ProductionPlanAppService: IDynamicApiController; GetUnscheduledColors, Post(批量创建), GetList, Delete; WeighingAppService: Generate/formulaId, UpdateStatus, GetList, GetById, Task(post), RecentTasks, PrintData/id"
-        },
-        {
-          "step": 6,
           "action": "验证编译",
           "file": "",
           "code_hint": "cd Pocket.Server && dotnet build",
           "verify_command": "cd Pocket.Server && dotnet build"
         }
       ],
-      "test_file": "tests/api-runtime/feat-028-production-weighing-service.spec.ts",
-      "status": "passed",
+      "test_file": "tests/api-runtime/feat-035-consumption-service.spec.ts",
+      "status": "pending",
       "failure_info": null,
       "verification": {
-        "api_routes_checked": true,
-        "e2e_tests_created": true,
-        "e2e_tests_passed": true,
-        "verified_at": "2026-04-02T16:45:00Z",
+        "api_routes_checked": false,
+        "e2e_tests_created": false,
+        "e2e_tests_passed": false,
         "api_routes": {
-          "production_plan": {
-            "base": "/api/production-plan",
-            "endpoints": [
-              "unscheduled-colors",
-              "post",
-              "list",
-              "delete"
-            ]
-          },
-          "weighing": {
-            "base": "/api/weighing",
-            "endpoints": [
-              "generate",
-              "update-status",
-              "list",
-              "by-id",
-              "task",
-              "recent-tasks",
-              "print-data"
-            ]
-          }
+          "base": "/api/consumption",
+          "endpoints": [
+            "post",
+            "put",
+            "delete",
+            "list",
+            "cost-detail",
+            "recalculate"
+          ]
         }
-      },
-      "review": {
-        "last_review_at": "2026-04-02T16:00:00Z",
-        "reviewer": "superpowers:code-reviewer",
-        "status": "passed",
-        "issues": {
-          "critical": 0,
-          "important": 0,
-          "minor": 0
-        },
-        "fixes_applied": [
-          "C1: DocumentNo/WorkId 生成添加唯一索引冲突重试机制（最多3次）",
-          "C2: ProductionPlanService.Create 批量预加载色位，消除 N+1 查询",
-          "I1: 排产状态字符串提取为常量 SchedulingStatusScheduled",
-          "I2: 移除 GetList 中多余的 AsQueryable() 调用",
-          "I3: WeighingRecord 输出通过 Formula→ContractColor 批量查询填充 OrderNo/ColorName",
-          "I4: GetPrintData 端点从 POST 改为 GET（测试验证通过）",
-          "I5: 生产计划删除改为软删除（IsDeleted=true），添加 HasQueryFilter",
-          "I6: 添加 ColorId > 0 和 InputQty > 0 输入验证"
-        ]
       }
     },
     {
-      "id": "FEAT-029",
+      "id": "FEAT-036",
+      "plan_task": "Task 4",
+      "category": "后端",
+      "priority": "high",
+      "test_type": "api_runtime",
+      "description": "后端服务 — DashboardService（销售/生产/消耗报表聚合查询 + 明细分页）",
+      "acceptance_criteria": [
+        "Dashboard DTOs 已创建（SalesSummary/ProductionSummary/ConsumptionSummary 及明细行类型）",
+        "IDashboardService + DashboardService 已创建（3 个汇总 + 3 个明细 + 成本构成）",
+        "聚合查询使用 LINQ GroupBy + EF Core ToList 后内存计算",
+        "DashboardAppService 已创建，路由 /api/dashboard/*",
+        "dotnet build + 启动成功，Swagger 端点可见"
+      ],
+      "implementation_steps": [
+        {
+          "step": 1,
+          "action": "创建 Dashboard DTOs",
+          "file": "Pocket.Server/Pocket.Server.Application/Dashboard/Dtos/SalesSummary.cs",
+          "code_hint": "SalesSummary: TotalContracts, TotalOrderAmount, MonthlyTrend[]{Month,Count,Amount}, CustomerDist[]{Customer,Amount}; ProductionSummary: ScheduledCount, UnscheduledCount, DailyInputTrend[]{Date,Qty}; ConsumptionSummary: TopMaterials[]{MaterialName,TotalQty}, DailyTrend[]{Date,Qty}; SalesDetailRow/ProductionDetailRow/ConsumptionDetailRow 明细行类"
+        },
+        {
+          "step": 2,
+          "action": "创建 IDashboardService + DashboardService",
+          "file": "Pocket.Server/Pocket.Server.Application/Dashboard/Services/IDashboardService.cs",
+          "code_hint": "ITransient; GetSalesSummary(start?,end?)→SalesSummary: Contract+ContractColor聚合→GroupBy Month→CustomerDist; GetProductionSummary(start?,end?)→ProductionSummary: ContractColor→SchedulingStatus分组→ProductionPlan投坯量; GetConsumptionSummary(start?,end?,materialType?)→ConsumptionSummary: MaterialConsumption→Top10+DailyTrend; GetSalesDetail/ProductionDetail/ConsumptionDetail(start?,end?,pn,ps)→PageOutput; GetCostBreakdown(colorId)→CostDetailOutput"
+        },
+        {
+          "step": 3,
+          "action": "创建 DashboardAppService",
+          "file": "Pocket.Server/Pocket.Server.Application/Dashboard/DashboardAppService.cs",
+          "code_hint": "IDynamicApiController; SalesSummary, ProductionSummary, ConsumptionSummary, SalesDetail, ProductionDetail, ConsumptionDetail, CostBreakdown"
+        },
+        {
+          "step": 4,
+          "action": "验证编译",
+          "file": "",
+          "code_hint": "cd Pocket.Server && dotnet build",
+          "verify_command": "cd Pocket.Server && dotnet build"
+        }
+      ],
+      "test_file": "tests/api-runtime/feat-036-dashboard-service.spec.ts",
+      "status": "pending",
+      "failure_info": null,
+      "verification": {
+        "api_routes_checked": false,
+        "e2e_tests_created": false,
+        "e2e_tests_passed": false,
+        "api_routes": {
+          "base": "/api/dashboard",
+          "endpoints": [
+            "sales-summary",
+            "production-summary",
+            "consumption-summary",
+            "sales-detail",
+            "production-detail",
+            "consumption-detail",
+            "cost-breakdown"
+          ]
+        }
+      }
+    },
+    {
+      "id": "FEAT-037",
       "plan_task": "Task 5",
       "category": "后端",
       "priority": "high",
       "test_type": "api_runtime",
-      "description": "后端数据库迁移 + Swagger API 验证（Formula/ProductionPlan/Weighing 全部端点）",
+      "description": "后端数据库迁移 + Swagger API 验证（WarehouseEntry/MaterialConsumption 新表 + 全部端点）",
       "acceptance_criteria": [
-        "EF Core 迁移已生成并包含 Formula/FormulaDye/FormulaAuxiliary/FormulaCorrection/ProcessExecutionSheet/ProductionPlan/WeighingRecord/WeighingDetail/WeighingTask 新表",
+        "EF Core 迁移已生成并包含 WarehouseEntry/MaterialConsumption 新表",
         "迁移已应用到 MySQL 数据库",
-        "后端启动成功，Swagger 显示所有生产流程 API 端点",
-        "Formula API 可调用（创建/列表/详情/投入生产）",
-        "ProductionPlan API 可调用（未排产颜色/创建计划/列表）",
-        "Weighing API 可调用（生成称料单/列表/助剂称量）"
+        "后端启动成功，Swagger 显示所有质量成本 API 端点",
+        "Warehouse API 可调用（创建/列表/详情/每日汇总）",
+        "Consumption API 可调用（录入/列表/成本明细）",
+        "Dashboard API 可调用（3 汇总 + 3 明细 + 成本构成）"
       ],
       "implementation_steps": [
         {
           "step": 1,
           "action": "创建 EF Core 迁移",
           "file": "",
-          "code_hint": "dotnet ef migrations add Production --project Pocket.Server.Database.Migrations --startup-project Pocket.Server.Web.Entry",
-          "verify_command": "cd Pocket.Server && dotnet ef migrations add Production --project Pocket.Server.Database.Migrations --startup-project Pocket.Server.Web.Entry"
+          "code_hint": "dotnet ef migrations add QualityCost --project Pocket.Server.Database.Migrations --startup-project Pocket.Server.Web.Entry",
+          "verify_command": "cd Pocket.Server && dotnet ef migrations add QualityCost --project Pocket.Server.Database.Migrations --startup-project Pocket.Server.Web.Entry"
         },
         {
           "step": 2,
@@ -393,316 +278,218 @@
           "step": 3,
           "action": "启动后端验证 Swagger 端点",
           "file": "",
-          "code_hint": "启动后端，访问 Swagger UI，确认 formula/production-plan/weighing 所有端点可见可调用"
+          "code_hint": "启动后端，访问 Swagger UI，确认 warehouse/consumption/dashboard 所有端点可见可调用"
         }
       ],
-      "test_file": "tests/api-runtime/feat-029-production-migration.spec.ts",
-      "status": "passed",
+      "test_file": "tests/api-runtime/feat-037-quality-cost-migration.spec.ts",
+      "status": "pending",
       "failure_info": null,
       "verification": {
-        "api_routes_checked": true,
-        "e2e_tests_created": true,
-        "e2e_tests_passed": true,
-        "verified_at": "2026-04-02T18:00:00Z"
-      },
-      "review": {
-        "last_review_at": "2026-04-02T17:00:00Z",
-        "reviewer": "superpowers:code-reviewer",
-        "status": "passed",
-        "issues": {
-          "critical": 0,
-          "important": 0,
-          "minor": 0
-        },
-        "fixes_applied": [
-          "I2: Test case 11 build verification 改用 execSync exit code 代替中文字符串匹配，支持多语言环境",
-          "I3: require('child_process') 移至文件顶部 ES module import",
-          "I4: Test case 10/11 增加错误消息内容验证 (errors/message/errorMsg)",
-          "S2: Test case 2 改用正则验证 IsDeleted→ProductionPlan、SchedulingStatus→ContractColor 的列分配",
-          "S3: 新增 Test 6 (Formula create 验证) 和 Test 12 (Weighing task 验证)，覆盖验收标准中的 create/makeAsUsed 要求",
-          "S4: Swagger 测试增加 HTTP method 验证，确保每个端点注册了正确的 GET/POST/PUT/DELETE 方法",
-          "S5: 修正 Swagger 测试中的 HTTP method 映射（delete→DELETE, use/complete→PUT）",
-          "S6: 修正 toContain→toHaveProperty 以正确检查 Swagger paths 对象的属性",
-          "S7: 修正 ProductionPlanExtras 迁移验证正则，使用 [\\s\\S]*? 匹配跨行的 name/table 属性"
-        ]
+        "api_routes_checked": false,
+        "e2e_tests_created": false,
+        "e2e_tests_passed": false
       }
     },
     {
-      "id": "FEAT-030",
+      "id": "FEAT-038",
       "plan_task": "Task 6",
       "category": "前端",
       "priority": "high",
       "test_type": "e2e",
-      "description": "前端 — 处方管理页面（列表+创建+详情+工艺执行单）",
+      "description": "前端 — 质检入库页 + 消耗统计页 + API 封装",
       "acceptance_criteria": [
-        "formulaModel.ts 类型已创建（FormulaInfo, FormulaDyeInfo, FormulaAuxiliaryInfo, FormulaForm, ProcessExecutionSheetInfo）",
-        "formula.ts API 已创建（getList, getById, create, update, importTemplate, markAsUsed, saveExecutionSheet）",
-        "处方列表页已创建（状态 Tab 切换：未完成/已完成/已使用/全部，t-table 展示，搜索）",
-        "处方创建页已创建（选择合同颜色→自动填充→选择处方类型→染料/化助料明细→从已有处方导入模板）",
-        "处方详情页已创建（只读展示+操作按钮：修改/投入生产/创建工艺执行单）",
-        "CRUD + 状态操作正常"
+        "warehouseModel.ts 类型已创建（WarehouseEntryInfo, WarehouseEntryForm, DailyReportInfo）",
+        "consumptionModel.ts 类型已创建（ConsumptionInfo, ConsumptionForm, CostDetailInfo）",
+        "warehouse.ts + consumption.ts API 已创建",
+        "质检入库页已创建（选合同→选颜色→填质检数据→保存 + 入库记录列表）",
+        "消耗统计页已创建（选合同→选颜色→搜索物料→添加消耗→保存 + 消耗记录列表 + 成本汇总）",
+        "CRUD 操作正常"
       ],
       "implementation_steps": [
         {
           "step": 1,
-          "action": "创建 Formula API 类型和接口",
-          "file": "Pocket.Vue/src/api/model/formulaModel.ts",
-          "code_hint": "FormulaInfo: id, orderNo, colorId, colorName, customer, spec, type, status(0-2), volume, dyes[], auxiliaries[], executionSheet?, createdBy, postDate; FormulaDyeInfo: id, materialId, materialName, usage, concentration; FormulaAuxiliaryInfo: id, materialId, materialName, usage; FormulaForm: colorId, type, volume, 工艺参数, dyes[], auxiliaries[]; ProcessExecutionSheetInfo"
+          "action": "创建 Warehouse API 类型和接口",
+          "file": "Pocket.Vue/src/api/model/warehouseModel.ts",
+          "code_hint": "WarehouseEntryInfo: id, contractId, orderNo, colorId, colorName, rollFirstGrade, rollCount, gradedProduct?, separateFabric?, rework?, internalTransfer?, millDowngrade?, edgeFabric?, pendingRedye?, redyeReason?, gradeReason?, operatorName, entryDate; WarehouseEntryForm: contractId, colorId, rollFirstGrade, rollCount, ...; DailyReportInfo: date, entries[], totalFirstGrade, totalGraded"
         },
         {
           "step": 2,
-          "action": "创建 formula.ts API 文件",
-          "file": "Pocket.Vue/src/api/formula.ts",
-          "code_hint": "getList, getById, create, update, remove, importTemplate, markAsUsed, saveExecutionSheet — 匹配后端路由 /api/formula/*"
+          "action": "创建 Consumption API 类型和接口",
+          "file": "Pocket.Vue/src/api/model/consumptionModel.ts",
+          "code_hint": "ConsumptionInfo: id, colorId, materialId, materialName, materialPrice, consumedQty, operatorName, createdTime; ConsumptionForm: colorId, items[]{materialId, consumedQty, materialPrice?}; CostDetailInfo: colorId, totalCost, items[]{materialName, consumedQty, unitPrice, subtotal}"
         },
         {
           "step": 3,
-          "action": "创建处方列表页",
-          "file": "Pocket.Vue/src/pages/production/formula/index.vue",
-          "code_hint": "t-tabs: 未完成(0)/已完成(1)/已使用(2)/全部; t-table: 订单号/客户/色位/类型/状态/创建时间; 操作: 新建处方/查看详情; 双击跳转详情"
+          "action": "创建 warehouse.ts + consumption.ts API 文件",
+          "file": "Pocket.Vue/src/api/warehouse.ts",
+          "code_hint": "warehouse.ts: create, update, remove, getList, getById, getDailyReport; consumption.ts: create, update, remove, getList, getCostDetail, recalculate"
         },
         {
           "step": 4,
-          "action": "创建处方创建页",
-          "file": "Pocket.Vue/src/pages/production/formula/Create.vue",
-          "code_hint": "选择合同颜色(弹窗)→自动填充订单号/客户/规格/色位→选择类型(轧染/卷染/溢流)→轧染显示毫升数→染料明细区(搜索物料+填浓度+自动计算用量)→化助料明细区→工艺参数区→支持从已有处方导入"
+          "action": "创建质检入库页面",
+          "file": "Pocket.Vue/src/pages/quality/warehouse/index.vue",
+          "code_hint": "操作区: 选合同(弹窗)→选颜色(下拉)→显示已有累计数据→填质检数据(RollFirstGrade/RollCount/GradedProduct等)→保存; 下方: 入库记录列表(日期筛选+t-table)"
         },
         {
           "step": 5,
-          "action": "创建处方详情页",
-          "file": "Pocket.Vue/src/pages/production/formula/Detail.vue",
-          "code_hint": "只读展示处方信息+染料/化助料明细; 根据状态显示按钮: 已完成→修改/投入生产/创建工艺执行单; 已使用→查看工艺执行单/修正系数; 工艺执行单表单"
+          "action": "创建消耗统计页面",
+          "file": "Pocket.Vue/src/pages/quality/consumption/index.vue",
+          "code_hint": "操作区: 选合同→选颜色→搜索物料→添加消耗行(materialId+consumedQty+materialPrice)→批量保存; 下方: 该颜色已有消耗记录列表 + 成本汇总(总成本+各物料占比)"
         },
         {
           "step": 6,
           "action": "验证前端启动 + 页面可访问",
           "file": "",
-          "code_hint": "确认处方列表/创建/详情页面可正常访问和操作"
+          "code_hint": "确认质检入库/消耗统计页面可正常访问和操作"
         }
       ],
-      "test_file": "tests/e2e/feat-030-frontend-formula.spec.ts",
-      "status": "passed",
+      "test_file": "tests/e2e/feat-038-frontend-warehouse-consumption.spec.ts",
+      "status": "pending",
       "failure_info": null,
-      "completed_at": "2026-04-02T19:30:00Z",
       "verification": {
-        "api_routes_checked": true,
-        "e2e_tests_created": true,
-        "e2e_tests_passed": true,
+        "api_routes_checked": false,
+        "e2e_tests_created": false,
+        "e2e_tests_passed": false,
         "required_tests": [
-          "formula_list_page_access",
-          "formula_tab_switch",
-          "formula_create_page_display",
-          "formula_detail_page_display",
-          "formula_search"
-        ],
-        "verified_at": "2026-04-02T19:30:00Z"
-      },
-      "review": {
-        "last_review_at": "2026-04-02T19:00:00Z",
-        "reviewer": "superpowers:code-reviewer",
-        "status": "passed",
-        "issues": {
-          "critical": 0,
-          "important": 0,
-          "minor": 0
-        },
-        "fixes_applied": [
-          "C1: 导入模板弹窗改为显示处方列表（getFormulaList）替代合同列表，添加订单号/客户/色位/类型/状态/导入操作列，过滤当前色位处方"
+          "quality_sidebar_menu",
+          "warehouse_page_access",
+          "warehouse_entry_form",
+          "consumption_page_access",
+          "consumption_entry_form",
+          "warehouse_list_display"
         ]
       }
     },
     {
-      "id": "FEAT-031",
+      "id": "FEAT-039",
       "plan_task": "Task 7",
       "category": "前端",
       "priority": "high",
       "test_type": "e2e",
-      "description": "前端 — 生产计划页 + 称料管理页 + 助剂称量页 + 路由",
+      "description": "前端 — 数据报表看板（3 Tab + ECharts 图表 + 明细表格）+ 路由",
       "acceptance_criteria": [
-        "productionPlanModel.ts + weighingModel.ts 类型已创建",
-        "productionPlan.ts + weighing.ts API 已创建",
-        "生产计划页已创建（左侧未排产颜色列表 + 右侧已选计划 + 日期选择 + 批量创建）",
-        "称料记录列表页已创建（状态 Tab + 列表 + 双击查看详情）",
-        "称料详情页已创建（处方信息 + 称料明细 + 状态操作）",
-        "助剂称量页已创建（选择颜色 + 6槽位输入 + 实时总重量 + 最近工单）",
-        "production.ts 路由模块已注册，侧边栏出现生产管理菜单"
+        "dashboardModel.ts 类型已创建（SalesSummary, ProductionSummary, ConsumptionSummary 等）",
+        "dashboard.ts API 已创建（7 个函数对应后端端点）",
+        "Chart.vue 通用图表组件已创建（ECharts 封装，支持 resize）",
+        "报表中心页面已创建（日期选择 + 3 Tab: 销售数据/生产数据/染料消耗 + 图表 + 明细表格）",
+        "quality.ts 路由模块已注册，侧边栏出现质量成本菜单",
+        "ECharts 图表正常渲染"
       ],
       "implementation_steps": [
         {
           "step": 1,
-          "action": "创建 ProductionPlan API 类型和接口",
-          "file": "Pocket.Vue/src/api/model/productionPlanModel.ts",
-          "code_hint": "ProductionPlanInfo: id, planDate, contractId, colorId, customerName, orderNo, spec, colorName, demandQty, inputQty, remark; UnscheduledColor: contractId, colorId, customerName, orderNo, spec, colorName, demandQty; ProductionPlanForm: planDate, items[]"
+          "action": "创建 Dashboard API 类型和接口",
+          "file": "Pocket.Vue/src/api/model/dashboardModel.ts",
+          "code_hint": "SalesSummary: totalContracts, totalOrderAmount, monthlyTrend[]{month,count,amount}, customerDist[]{customer,amount}; ProductionSummary: scheduledCount, unscheduledCount, dailyInputTrend[]{date,qty}; ConsumptionSummary: topMaterials[]{materialName,totalQty}, dailyTrend[]{date,qty}; SalesDetailRow/ProductionDetailRow/ConsumptionDetailRow 明细行类型"
         },
         {
           "step": 2,
-          "action": "创建 Weighing API 类型和接口",
-          "file": "Pocket.Vue/src/api/model/weighingModel.ts",
-          "code_hint": "WeighingRecordInfo: id, documentNo, formulaId, orderNo, colorName, displayQty, actualQty, operatorName, status(0/-1/-9/1/2), details[]; WeighingDetailInfo: materialId, materialName, concentration, plannedQty, actualQty; WeighingTaskInfo: workId, orderNo, colorId, colorName, equipmentName, planQty, binQuantities, status, printCount"
+          "action": "创建 dashboard.ts API 文件",
+          "file": "Pocket.Vue/src/api/dashboard.ts",
+          "code_hint": "getSalesSummary, getProductionSummary, getConsumptionSummary, getSalesDetail, getProductionDetail, getConsumptionDetail, getCostBreakdown — 匹配后端 /api/dashboard/*"
         },
         {
           "step": 3,
-          "action": "创建 productionPlan.ts + weighing.ts API 文件",
-          "file": "Pocket.Vue/src/api/productionPlan.ts",
-          "code_hint": "productionPlan.ts: getUnscheduledColors, create, getList, remove; weighing.ts: generateFromFormula, updateStatus, getList, getById, createTask, getRecentTasks, getPrintData"
+          "action": "创建 Chart.vue 通用图表组件",
+          "file": "Pocket.Vue/src/components/Chart.vue",
+          "code_hint": "Props: option(Record<string,any>), width?('100%'), height?('300px'); onMounted→echarts.init+setOption; watch option→setOption; onUnmounted→dispose; window resize 监听"
         },
         {
           "step": 4,
-          "action": "创建生产计划页面",
-          "file": "Pocket.Vue/src/pages/production/plan/index.vue",
-          "code_hint": "左侧面板: 未排产颜色列表(查询API), 列: 客户/订单号/色名/要货数量, 双击添加到右侧; 右侧面板: 已选计划列表, 每行填写投坯数量, 可移除; 顶部: 日期选择; 保存按钮: 批量创建"
+          "action": "创建报表中心页面",
+          "file": "Pocket.Vue/src/pages/quality/dashboard/index.vue",
+          "code_hint": "顶部: t-date-range-picker 日期筛选; t-tabs: 销售数据/生产数据/染料消耗; 销售Tab: 折线图(月度趋势)+饼图(客户分布)+柱状图(金额)+t-table(明细分页); 生产Tab: 折线图(投坯量)+饼图(排产率)+t-table(明细); 消耗Tab: 水平柱状图(TOP10)+折线图(趋势)+t-table(明细+成本展开)"
         },
         {
           "step": 5,
-          "action": "创建称料记录列表页+详情页",
-          "file": "Pocket.Vue/src/pages/production/weighing/index.vue",
-          "code_hint": "index.vue: 状态Tab(已发送/已接收/已完成/全部) + t-table(称料单号/订单号/色名/状态/操作人/时间) + 双击跳转详情; Detail.vue: 处方信息 + 称料明细表(物料/浓度/计划用量/实际) + 状态操作按钮"
+          "action": "创建 quality.ts 路由模块",
+          "file": "Pocket.Vue/src/router/modules/quality.ts",
+          "code_hint": "/quality → warehouse(质检入库), consumption(消耗统计), dashboard(数据报表); meta: 质量成本, icon: chart-bar"
         },
         {
           "step": 6,
-          "action": "创建助剂称量页面",
-          "file": "Pocket.Vue/src/pages/production/weighing-task/index.vue",
-          "code_hint": "上方操作区: 选择合同颜色(弹窗) + 设备名称 + 计划数量 + 6个槽位用量(从WeighingBinConfig读取) + 实时总重量(校验不超过MaxCapacity) + 保存/打印; 下方: 最近15条工单列表"
-        },
-        {
-          "step": 7,
-          "action": "创建 production.ts 路由模块",
-          "file": "Pocket.Vue/src/router/modules/production.ts",
-          "code_hint": "/production → formula(list/create/detail/:id), plan, weighing(list/detail/:id), weighing-task; meta: 生产管理, icon: precise-monitor"
-        },
-        {
-          "step": 8,
-          "action": "验证前端启动 + 完整流程",
+          "action": "验证前端启动 + 页面可访问",
           "file": "",
-          "code_hint": "确认侧边栏生产管理菜单、生产计划/称料/助剂称量页面可正常访问"
+          "code_hint": "确认侧边栏质量成本菜单、报表中心页面可正常访问，图表可渲染"
         }
       ],
-      "test_file": "tests/e2e/feat-031-frontend-production-weighing.spec.ts",
-      "status": "passed",
+      "test_file": "tests/e2e/feat-039-frontend-dashboard.spec.ts",
+      "status": "pending",
       "failure_info": null,
-      "completed_at": "2026-04-02T21:00:00Z",
       "verification": {
-        "api_routes_checked": true,
-        "e2e_tests_created": true,
-        "e2e_tests_passed": true,
+        "api_routes_checked": false,
+        "e2e_tests_created": false,
+        "e2e_tests_passed": false,
         "required_tests": [
-          "production_sidebar_menu",
-          "production_plan_page_access",
-          "production_plan_core_elements",
-          "weighing_list_page_access",
-          "weighing_detail_page",
-          "weighing_task_page_access",
-          "weighing_task_bin_inputs"
-        ],
-        "verified_at": "2026-04-02T21:00:00Z"
-      },
-      "review": {
-        "last_review_at": "2026-04-02T20:00:00Z",
-        "reviewer": "superpowers:code-reviewer",
-        "status": "passed",
-        "issues": {
-          "critical": 0,
-          "important": 0,
-          "minor": 0
-        },
-        "fixes_applied": [
-          "C1: generateWeighingRecord 路由修正为路径段 /generate/{formulaId}（匹配后端 [HttpPost(\"generate/{formulaId}\")]）",
-          "C2: updateWeighingStatus 改为 data body 发送 {id, status}（匹配后端 WeighingStatusInput）",
-          "C3: WeighingTaskForm 添加 colorName 字段，助剂称量页提交时传入 selectedColor.colorName",
-          "I1: UnscheduledColorInfo.demandQty 类型从 number|null 改为 string|null（匹配后端 string 类型）",
-          "I2: plan 页面 addToSelected 中 demandQty 添加 Number() 转换",
-          "I3: 移除 weighing/index.vue 中未使用的 WEIGHING_STATUS 导入",
-          "I4: Detail.vue 守卫逻辑移入 onMounted，无效 ID 不再触发 fetchDetail",
-          "I5: planDate 初始化改用本地日期（避免 UTC 时区偏差）"
+          "quality_dashboard_page_access",
+          "dashboard_tab_switch",
+          "dashboard_date_picker",
+          "dashboard_charts_rendered",
+          "dashboard_detail_table"
         ]
       }
     },
     {
-      "id": "FEAT-032",
+      "id": "FEAT-040",
       "plan_task": "Task 8",
       "category": "集成",
       "priority": "high",
       "test_type": "e2e",
-      "description": "E2E 集成测试 — P4 完整生产流程验证（处方创建→投入生产→排产→称料→助剂称量）",
+      "description": "E2E 集成测试 — P5 完整质量成本流程验证（质检入库→消耗记录→成本核算→报表看板）",
       "acceptance_criteria": [
-        "处方完整流程：创建处方→修改→投入生产→创建工艺执行单",
-        "处方导入模板功能验证",
-        "轧染用量自动计算验证（浓度 × 毫升数 / 1000）",
-        "生产计划：选颜色→排产→查看计划→取消计划",
-        "称料：从处方生成称料单→接收→完成",
-        "助剂称量：选颜色→填6槽→保存→打印"
+        "质检入库完整流程：选择合同颜色→填写质检数据→保存→确认 ContractColor 累计数据自动更新",
+        "入库量达到要货数量时，完结状态变为「已完结」",
+        "消耗统计完整流程：选择合同颜色→添加物料消耗→保存→确认 ContractColor.Cost 自动重算",
+        "成本明细验证：查看成本构成（各物料占比正确）",
+        "报表看板：3 个 Tab 页面正常展示图表和明细表格",
+        "日期筛选正常工作"
       ],
       "implementation_steps": [
         {
           "step": 1,
           "action": "创建 E2E 测试骨架",
-          "file": "tests/e2e/feat-032-production-full-flow.spec.ts",
-          "code_hint": "test.describe('FEAT-032: P4 生产流程完整验证', () => { ... })"
+          "file": "tests/e2e/feat-040-quality-cost-full-flow.spec.ts",
+          "code_hint": "test.describe('FEAT-040: P5 质量成本完整验证', () => { ... })"
         },
         {
           "step": 2,
-          "action": "实现处方完整流程测试",
-          "file": "tests/e2e/feat-032-production-full-flow.spec.ts",
-          "code_hint": "创建处方(选合同颜色+填染料/化助料)→修改染料浓度→投入生产→创建工艺执行单→验证Status=2"
+          "action": "实现质检入库流程测试",
+          "file": "tests/e2e/feat-040-quality-cost-full-flow.spec.ts",
+          "code_hint": "API 创建已审核合同+颜色→导航到质检入库页→选择合同颜色→填质检数据→保存→通过 API 验证 ContractColor.CumulativeTotal/CumulativeFirstGrade 已更新→再录入直到达到 DemandQty→验证 CompletionStatus='已完结'"
         },
         {
           "step": 3,
-          "action": "实现处方导入模板测试",
-          "file": "tests/e2e/feat-032-production-full-flow.spec.ts",
-          "code_hint": "创建处方A→使用导入模板到新颜色→验证Dye/Auxiliary明细已复制→验证轧染用量自动计算"
+          "action": "实现消耗+成本核算流程测试",
+          "file": "tests/e2e/feat-040-quality-cost-full-flow.spec.ts",
+          "code_hint": "导航到消耗统计页→选择合同颜色→搜索物料→添加消耗→保存→通过 API 验证 ContractColor.Cost 已更新→查看成本明细验证各物料占比"
         },
         {
           "step": 4,
-          "action": "实现生产计划流程测试",
-          "file": "tests/e2e/feat-032-production-full-flow.spec.ts",
-          "code_hint": "查看未排产颜色→选择颜色+填写投坯数量→创建计划→查看计划列表→取消计划→验证SchedulingStatus恢复"
+          "action": "实现报表看板验证测试",
+          "file": "tests/e2e/feat-040-quality-cost-full-flow.spec.ts",
+          "code_hint": "导航到数据报表页→验证 3 个 Tab 可切换→验证图表区域存在→验证明细表格有数据→日期筛选"
         },
         {
           "step": 5,
-          "action": "实现称料+助剂称量测试",
-          "file": "tests/e2e/feat-032-production-full-flow.spec.ts",
-          "code_hint": "从处方生成称料单→查看称料详情→更新状态(接收/完成)→创建助剂称量任务(填6槽)→查看最近工单→打印"
+          "action": "实现端到端完整流程测试",
+          "file": "tests/e2e/feat-040-quality-cost-full-flow.spec.ts",
+          "code_hint": "创建报价→审批→导入合同→审核→创建处方→排产→质检入库→消耗记录→查看报表→验证全链路数据一致"
         }
       ],
-      "test_file": "tests/e2e/feat-032-production-full-flow.spec.ts",
-      "status": "passed",
+      "test_file": "tests/e2e/feat-040-quality-cost-full-flow.spec.ts",
+      "status": "pending",
       "failure_info": null,
-      "completed_at": "2026-04-02T22:30:00Z",
       "verification": {
-        "api_routes_checked": true,
-        "e2e_tests_created": true,
-        "e2e_tests_passed": true,
+        "api_routes_checked": false,
+        "e2e_tests_created": false,
+        "e2e_tests_passed": false,
         "required_tests": [
-          "formula_create_update_use",
-          "formula_import_template",
-          "formula_dye_calculation",
-          "production_plan_flow",
-          "weighing_flow",
-          "weighing_task_flow"
-        ]
-      },
-      "review": {
-        "last_review_at": "2026-04-02T22:00:00Z",
-        "reviewer": "superpowers:code-reviewer",
-        "status": "passed",
-        "issues": {
-          "critical": 0,
-          "important": 0,
-          "minor": 0
-        },
-        "fixes_applied": [
-          "C1: 新增 test 5.1 通过 API 直接调用 POST /api/weighing/generate/{formulaId} 生成称料单，满足验收标准",
-          "C2: test 3 用量断言从 not.toBeEmpty() 改为 toBeCloseTo(3.0, 1)，精确验证轧染用量计算公式",
-          "I1: 新增 test 1.2 修改处方步骤，导航到 /production/formula/edit/:id 修改染料浓度，满足验收标准",
-          "I2: 处方完整流程组(1.2~1.6)关键步骤从 if isVisible 改为 expect().toBeVisible()，消除静默跳过",
-          "I3: 核心流程步骤(1.4/1.5/1.6)移除 waitForResponse().catch()，让超时正确报错",
-          "I4: 引入共享状态 createdFormulaId，serial 组内测试通过 ID 定位具体处方",
-          "I5: 提交操作从 waitForTimeout 改为 waitForResponse 捕获 API 响应",
-          "M1: 移除未使用的 waitForApi 辅助函数，替换为 getAdminToken()",
-          "M2: test 8 console listener 移至循环前单次注册",
-          "I6: 生产计划测试(4.2/4.3/4.4) if(isVisible)→expect().toBeVisible()，移除 catch() 吞异常",
-          "I7: 处方导入模板测试(test 2)移除 .catch() 吞异常",
-          "I8: beforeAll 物料编码添加 Date.now() 后缀避免重复冲突"
+          "warehouse_entry_cumulative",
+          "warehouse_completion_status",
+          "consumption_cost_calculation",
+          "cost_detail_breakdown",
+          "dashboard_charts_and_tables",
+          "full_e2e_flow"
         ]
       }
     }

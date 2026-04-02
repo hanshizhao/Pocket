@@ -1,7 +1,7 @@
-# P4 生产流程 — 处方管理 + 生产计划 + 称料管理 进度
+# P5 质量成本 — 质检入库 + 消耗统计 + 数据报表 进度
 
-**模块**: phase4-production
-**来源**: docs/superpowers/plans/phase4-production.md
+**模块**: phase5-quality-cost
+**来源**: docs/superpowers/plans/phase5-quality-cost.md
 **创建时间**: 2026-04-02
 
 ---
@@ -10,39 +10,36 @@
 
 | ID | 描述 | 类别 | 状态 | 测试类型 |
 |----|------|------|------|----------|
-| FEAT-025 | Formula 相关实体（5 个实体 + 配置） | 后端 | passed | static |
-| FEAT-026 | ProductionPlan/Weighing 实体（4 个实体 + 配置） | 后端 | passed | static |
-| FEAT-027 | FormulaService（处方 CRUD + 用量计算） | 后端 | passed | api_runtime |
-| FEAT-028 | ProductionPlanService + WeighingService | 后端 | passed | api_runtime |
-| FEAT-029 | 数据库迁移 + Swagger API 验证 | 后端 | pending | api_runtime |
-| FEAT-030 | 处方管理页面（列表+创建+详情） | 前端 | pending | e2e |
-| FEAT-031 | 生产计划+称料管理+助剂称量页面 | 前端 | pending | e2e |
-| FEAT-032 | P4 完整生产流程集成测试 | 集成 | pending | e2e |
+| FEAT-033 | WarehouseEntry + MaterialConsumption 实体（2 个实体 + 2 个配置） | 后端 | pending | static |
+| FEAT-034 | WarehouseService（质检入库 + 累计数据自动回写） | 后端 | pending | api_runtime |
+| FEAT-035 | ConsumptionService（物料消耗 + 成本自动核算） | 后端 | pending | api_runtime |
+| FEAT-036 | DashboardService（销售/生产/消耗报表聚合查询） | 后端 | pending | api_runtime |
+| FEAT-037 | 数据库迁移 + Swagger API 验证 | 后端 | pending | api_runtime |
+| FEAT-038 | 质检入库页 + 消耗统计页 | 前端 | pending | e2e |
+| FEAT-039 | 数据报表看板（3 Tab + ECharts） + 路由 | 前端 | pending | e2e |
+| FEAT-040 | P5 完整质量成本集成测试 | 集成 | pending | e2e |
 
 ## 依赖关系
 
 ```
-FEAT-025 → FEAT-027 ──────────────────────→ FEAT-029
-    ↓                                            ↓
-FEAT-026 → FEAT-028 ────────────────→ FEAT-029
-                                              ↓
-                               FEAT-030 → FEAT-031 → FEAT-032
+FEAT-033 → FEAT-034 ──→ FEAT-037
+    ↓         ↓            ↓
+FEAT-033 → FEAT-035 ──→ FEAT-037
+                       FEAT-036 ──→ FEAT-037
+                                        ↓
+                              FEAT-038 → FEAT-039 → FEAT-040
 ```
 
 ## 统计
 
 - **总功能数**: 8
-- **已完成**: 4
+- **已完成**: 0
 - **进行中**: 0
-- **待开始**: 5
-- **后端任务**: 5 (FEAT-025~029)
-- **前端任务**: 2 (FEAT-030~031)
-- **集成测试**: 1 (FEAT-032)
+- **待开始**: 8
+- **后端任务**: 5 (FEAT-033~037)
+- **前端任务**: 2 (FEAT-038~039)
+- **集成测试**: 1 (FEAT-040)
 
 ## 更新日志
 
-- **2026-04-02**: FEAT-028 验证通过 — ProductionPlanService + WeighingService，17/17 API 测试通过（修复路由属性、EF Core StartsWith、跟踪冲突、迁移缺失列）
-- **2026-04-02**: FEAT-027 验证通过 — FormulaService CRUD + 用量计算 + 导入模板 + 投入生产 + 工艺执行单，13/13 API 测试通过
-- **2026-04-02**: FEAT-025 验证通过 — Formula/FormulaDye/FormulaAuxiliary/FormulaCorrection/ProcessExecutionSheet + 5 配置，11/11 静态测试通过
-- **2026-04-02**: FEAT-026 验证通过 — ProductionPlan/WeighingRecord/WeighingDetail/WeighingTask + 4 配置，9/9 静态测试通过
-- **2026-04-02**: 初始化 P4 工作流，定义 FEAT-025~032 功能清单
+- **2026-04-02**: 初始化 P5 工作流，定义 FEAT-033~040 功能清单
