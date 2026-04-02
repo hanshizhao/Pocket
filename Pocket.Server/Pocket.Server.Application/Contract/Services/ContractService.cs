@@ -181,6 +181,7 @@ public class ContractService : IContractService, IScoped
 
         var total = query.Count();
         var contracts = query
+            .Include(c => c.Colors)
             .OrderByDescending(c => c.Id)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
@@ -339,7 +340,18 @@ public class ContractService : IContractService, IScoped
         ProductionApproveUserId = c.ProductionApproveUserId,
         ProductionApproveUser = c.ProductionApproveUser,
         ProductionApproveTime = c.ProductionApproveTime?.DateTime,
-        CreatedTime = c.CreatedTime.DateTime
+        CreatedTime = c.CreatedTime.DateTime,
+        Colors = c.Colors?.Select(cc => new ContractColorOutput
+        {
+            Id = cc.Id,
+            ContractId = cc.ContractId,
+            Name = cc.Name,
+            Assessment = cc.Assessment,
+            DemandQty = cc.DemandQty,
+            InputQty = cc.InputQty,
+            PreQuotePrice = cc.PreQuotePrice,
+            OrderPrice = cc.OrderPrice
+        }).ToList() ?? []
     };
 
     private static ContractOutput MapToDetailOutput(ContractEntity c) => new()

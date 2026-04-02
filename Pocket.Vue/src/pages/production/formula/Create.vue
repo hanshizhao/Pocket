@@ -65,6 +65,7 @@ const selectedColor = ref<{ contractId: number; colorId: number; colorName: stri
 const contractColumns: PrimaryTableCol[] = [
   { colKey: 'orderNo', title: '订单号', width: 140 },
   { colKey: 'customerName', title: '客户', width: 120 },
+  { colKey: 'op', title: '色位', width: 200 },
 ];
 
 async function loadContracts() {

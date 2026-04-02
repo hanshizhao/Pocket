@@ -1,7 +1,13 @@
 {
   "permissions": {
     "allow": [
-      "WebSearch"
+      "WebSearch",
+      "Bash(sort -t'-' -k2 -n)",
+      "Bash(ls:*)",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); [print\\(f'{f[\\\\\"id\\\\\"]}: test_type={f.get\\(\\\\\"test_type\\\\\",\\\\\"MISSING\\\\\"\\)} test_file={f.get\\(\\\\\"test_file\\\\\",\\\\\"MISSING\\\\\"\\)}'\\) for f in d['features']]\")",
+      "Bash(node:*)",
+      "Bash(git add:*)",
+      "Bash(git commit -m ':*)"
     ]
   }
 }
