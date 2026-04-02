@@ -299,6 +299,7 @@
       "priority": "high",
       "test_type": "api_runtime",
       "description": "后端数据库迁移 + Swagger API 验证（WarehouseEntry/MaterialConsumption 新表 + 全部端点）",
+      "status": "passed",
       "acceptance_criteria": [
         "EF Core 迁移已生成并包含 WarehouseEntry/MaterialConsumption 新表",
         "迁移已应用到 MySQL 数据库",
@@ -330,12 +331,26 @@
         }
       ],
       "test_file": "tests/api-runtime/feat-037-quality-cost-migration.spec.ts",
-      "status": "pending",
       "failure_info": null,
       "verification": {
-        "api_routes_checked": false,
-        "e2e_tests_created": false,
-        "e2e_tests_passed": false
+        "api_routes_checked": true,
+        "e2e_tests_created": true,
+        "e2e_tests_passed": true,
+        "verified_at": "2026-04-03T00:00:00Z"
+      },
+      "review": {
+        "last_review_at": "2026-04-03T00:00:00Z",
+        "reviewer": "superpowers:code-reviewer",
+        "status": "passed",
+        "rounds": 2,
+        "issues": {
+          "critical": 0,
+          "important": 0,
+          "minor": 0
+        },
+        "fixes_applied": [
+          "C1: Warehouse list 查询参数 pn/ps → PageNumber/PageSize, Dashboard detail pn/ps → pageNumber/pageSize"
+        ]
       }
     },
     {
