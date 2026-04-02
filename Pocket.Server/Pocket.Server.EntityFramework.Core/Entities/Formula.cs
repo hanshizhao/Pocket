@@ -140,6 +140,11 @@ public class Formula : BaseEntity
     public DateTimeOffset? PostDate { get; set; }
 
     /// <summary>
+    /// 软删除标记
+    /// </summary>
+    public bool IsDeleted { get; set; }
+
+    /// <summary>
     /// 关联色位
     /// </summary>
     public ContractColor Color { get; set; }

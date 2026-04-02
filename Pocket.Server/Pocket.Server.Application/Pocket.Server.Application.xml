@@ -296,6 +296,118 @@
             删除设备
             </summary>
         </member>
+        <member name="T:Pocket.Server.Application.Formula.Dtos.FormulaInput">
+            <summary>
+            处方创建/修改输入
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Formula.Dtos.FormulaInput.Type">
+            <summary>
+            处方类型：0=轧染, 1=卷染, 2=溢流
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Formula.Dtos.FormulaInput.Volume">
+            <summary>
+            毫升数（卷染/溢流可不填）
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Formula.Dtos.FormulaInput.Dyes">
+            <summary>
+            染料明细
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Formula.Dtos.FormulaInput.Auxiliaries">
+            <summary>
+            化助料明细
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Formula.Dtos.FormulaDyeInput">
+            <summary>
+            染料明细输入
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Formula.Dtos.FormulaAuxiliaryInput">
+            <summary>
+            化助料明细输入
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Formula.Dtos.FormulaOutput">
+            <summary>
+            处方输出
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Formula.Dtos.FormulaOutput.Type">
+            <summary>
+            处方类型：0=轧染, 1=卷染, 2=溢流
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Formula.Dtos.FormulaOutput.Status">
+            <summary>
+            处方状态：0=未完成, 1=已完成, 2=已使用
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Formula.Dtos.FormulaDyeOutput">
+            <summary>
+            染料明细输出
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Formula.Dtos.FormulaAuxiliaryOutput">
+            <summary>
+            化助料明细输出
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Formula.Dtos.ProcessExecutionSheetOutput">
+            <summary>
+            工艺执行单输出
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Formula.Dtos.FormulaQueryInput">
+            <summary>
+            处方查询输入
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Formula.Dtos.FormulaQueryInput.Status">
+            <summary>
+            处方状态筛选：0=未完成, 1=已完成, 2=已使用
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Formula.Dtos.FormulaQueryInput.ColorId">
+            <summary>
+            色位 ID 筛选
+            </summary>
+        </member>
+        <member name="P:Pocket.Server.Application.Formula.Dtos.FormulaQueryInput.Keyword">
+            <summary>
+            关键词搜索（匹配订单号、客户、色位名称）
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Formula.Dtos.ProcessExecutionSheetInput">
+            <summary>
+            工艺执行单输入
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Formula.FormulaAppService">
+            <summary>
+            处方管理 API 服务
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Formula.Services.FormulaService">
+            <summary>
+            处方服务实现 — CRUD + 用量计算 + 导入模板 + 投入生产 + 工艺执行单
+            </summary>
+        </member>
+        <member name="M:Pocket.Server.Application.Formula.Services.FormulaService.CreateDyeEntity(System.Int64,System.Int32,System.Nullable{System.Decimal},Pocket.Server.Application.Formula.Dtos.FormulaDyeInput)">
+            <summary>
+            创建染料明细实体（含用量自动计算）
+            轧染：用量 = 浓度 × (毫升数 / 1000)
+            卷染/溢流：用量 = 浓度
+            </summary>
+        </member>
+        <member name="T:Pocket.Server.Application.Formula.Services.IFormulaService">
+            <summary>
+            处方服务接口 — CRUD + 用量计算 + 导入模板 + 投入生产 + 工艺执行单
+            </summary>
+        </member>
         <member name="T:Pocket.Server.Application.Material.Dtos.MaterialInput">
             <summary>
             物料新增/编辑输入

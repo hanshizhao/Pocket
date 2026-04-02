@@ -13,6 +13,9 @@ public class FormulaConfig : IEntityTypeConfiguration<Formula>
         builder.HasIndex(f => f.ColorId);
         builder.HasIndex(f => f.Status);
 
+        // 软删除全局筛选
+        builder.HasQueryFilter(f => !f.IsDeleted);
+
         builder.Property(f => f.OrderNo).HasMaxLength(50);
         builder.Property(f => f.Customer).HasMaxLength(100);
         builder.Property(f => f.Spec).HasMaxLength(200);

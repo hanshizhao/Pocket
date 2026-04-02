@@ -209,12 +209,13 @@
         }
       ],
       "test_file": "tests/api-runtime/feat-027-formula-service.spec.ts",
-      "status": "pending",
+      "status": "passed",
       "failure_info": null,
       "verification": {
-        "api_routes_checked": false,
-        "e2e_tests_created": false,
-        "e2e_tests_passed": false,
+        "api_routes_checked": true,
+        "e2e_tests_created": true,
+        "e2e_tests_passed": true,
+        "verified_at": "2026-04-02T15:25:00Z",
         "api_routes": {
           "base": "/api/formula",
           "endpoints": [
@@ -224,10 +225,29 @@
             "put",
             "delete",
             "import",
+            "complete",
             "use",
             "execution-sheet"
           ]
         }
+      },
+      "review": {
+        "last_review_at": "2026-04-02T07:00:00Z",
+        "reviewer": "superpowers:code-reviewer",
+        "status": "passed",
+        "issues": {
+          "critical": 0,
+          "important": 0,
+          "minor": 0
+        },
+        "fixes_applied": [
+          "Create/Import 方法添加事务包装，确保原子性",
+          "Delete 改为软删除（IsDeleted=true），与 ContractService 惯例一致",
+          "Formula 实体添加 IsDeleted 属性 + HasQueryFilter",
+          "FormulaQueryInput 添加 ColorId 筛选",
+          "GetList 添加 IsDeleted 过滤，GetFormulaOrThrow 检查 IsDeleted",
+          "SaveExecutionSheet 状态守卫放宽至 Status >= 1（支持已使用状态编辑）"
+        ]
       }
     },
     {
