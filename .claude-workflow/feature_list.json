@@ -599,16 +599,39 @@
         }
       ],
       "test_file": "tests/e2e/feat-040-quality-cost-full-flow.spec.ts",
-      "status": "pending",
+      "status": "passed",
+      "review": {
+        "last_review_at": "2026-04-03T00:00:00Z",
+        "reviewer": "superpowers:code-reviewer",
+        "status": "passed",
+        "rounds": 3,
+        "issues": {
+          "critical": 0,
+          "important": 0,
+          "minor": 0
+        },
+        "fixes_applied": [
+          "C1: Test 12 增加浏览器级仓库/消耗页面导航验证",
+          "I1: 新增 Test 13 dashboard_date_filter_verification（日期选择器交互 + API 日期筛选）",
+          "I2: Test 12 增加 dashboard API 数据一致性断言（totalContracts 等）",
+          "I3: 添加 afterAll 清理仓库入库记录和消耗记录",
+          "I4: 合并两个 beforeAll 为单个 beforeAll",
+          "I5: 替换 any 为 APIRequestContext/Page 类型，.find() 使用 { materialId: number }",
+          "I7: afterAll 扩展清理 Test 12 的第二个合同数据（fullFlowContractId/fullFlowColorId）",
+          "V1: Test 8 cost-detail 查找改用 materialName（DTO 无 materialId）",
+          "V2: Test 12 .t-table 使用 .first() 避免严格模式冲突",
+          "V3: Test 13 日期面板选择器使用 .first() 避免严格模式冲突"
+        ]
+      },
       "failure_info": null,
       "verification": {
-        "api_routes_checked": false,
-        "e2e_tests_created": false,
-        "e2e_tests_passed": false,
+        "api_routes_checked": true,
+        "e2e_tests_created": true,
+        "e2e_tests_passed": true,
         "required_tests": [
           "warehouse_entry_create_and_cumulative_update",
-          "warehouse_entry_update_and_cumulative_recalculate",
           "warehouse_completion_status_auto_set",
+          "warehouse_entry_update_and_cumulative_recalculate",
           "warehouse_delete_recalculate_and_status_rollback",
           "consumption_batch_create_cost_calculation",
           "consumption_update_cost_recalculate",
@@ -617,8 +640,10 @@
           "dashboard_sales_tab_charts_and_table",
           "dashboard_production_tab_charts_and_table",
           "dashboard_consumption_tab_charts_and_table",
-          "full_e2e_flow_quote_to_report"
-        ]
+          "full_e2e_flow_quote_to_report",
+          "dashboard_date_filter_verification"
+        ],
+        "verified_at": "2026-04-03T00:00:00Z"
       }
     }
   ]
