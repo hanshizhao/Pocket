@@ -9,11 +9,15 @@
       "category": "后端",
       "priority": "high",
       "test_type": "static",
-      "description": "后端实体 — WarehouseEntry（质检入库）+ MaterialConsumption（物料消耗）",
+      "description": "后端实体 — WarehouseEntry（质检入库）+ MaterialConsumption（物料消耗）+ ContractColor 字段扩展（累计/成本/并发）",
       "acceptance_criteria": [
-        "WarehouseEntry 实体已创建（ContractId, ColorId, RollFirstGrade, RollCount, GradedProduct, SeparateFabric, Rework, InternalTransfer, MillDowngrade, EdgeFabric, PendingRedye, RedyeReason, GradeReason, OperatorName, EntryDate; 导航属性: Contract, Color）",
-        "MaterialConsumption 实体已创建（ColorId, MaterialId, MaterialPrice, ConsumedQty, OperatorName; 导航属性: Color, Material）",
+        "WarehouseEntry 实体已创建（ContractId, OrderNo, ColorId, ColorName, RollFirstGrade, RollCount, GradedProduct, SeparateFabric, Rework, InternalTransfer, MillDowngrade, EdgeFabric, PendingRedye, RedyeReason, GradeReason, OperatorName, EntryDate; 导航属性: Contract, Color）",
+        "MaterialConsumption 实体已创建（ColorId, MaterialId, MaterialPrice, ConsumedQty, OperatorName(string?, 可选，服务层统一通过 IHttpContextAccessor 获取当前用户名赋值); 导航属性: Color, Material）",
+        "ContractColor 实体已扩展：新增 CumulativeTotal(decimal) 累计入库总量、CumulativeFirstGrade(decimal) 累计一等品量、Cost(decimal) 成本、OtherCost(decimal?) 其他成本、RowVersion(byte[]) 乐观并发标记",
+        "CompletionStatus 类型从 int? 改为 string（'已完结'/'未完结'）；DemandQty 保持 string 类型不变，服务层比较时需 decimal.TryParse 转换（严禁直接 decimal.Parse）",
+        "CompletionStatus 类型变更影响审计（已通过全局搜索验证）：当前仅 ContractColor.cs 实体定义（int?）和迁移文件引用此字段为 int 类型，无服务层代码直接读写，前端未引用此字段；迁移时需将 MySQL 列类型从 int 改为 varchar(20)，现有 NULL 值保持 NULL，无需数据迁移；实施前需再次确认无新增代码引用",
         "2 个 Fluent API 配置文件已创建（WarehouseEntry: ContractId+ColorId 复合索引, EntryDate 索引; MaterialConsumption: ColorId 索引, IsDeleted 全局查询过滤器）",
+        "ContractColorConfig 已更新以配置新增字段（RowVersion 为并发标记, decimal 字段精度定义）",
         "dotnet build 成功"
       ],
       "implementation_steps": [
@@ -27,16 +31,22 @@
           "step": 2,
           "action": "创建 MaterialConsumption 实体",
           "file": "Pocket.Server/Pocket.Server.EntityFramework.Core/Entities/MaterialConsumption.cs",
-          "code_hint": "public class MaterialConsumption : BaseEntity { ColorId, MaterialId, MaterialPrice(decimal), ConsumedQty(decimal), OperatorName(string?); Nav: Color, Material }"
+          "code_hint": "public class MaterialConsumption : BaseEntity { ColorId, MaterialId, MaterialPrice(decimal), ConsumedQty(decimal), OperatorName(string?); Nav: Color, Material }. 统一策略：P5 中 WarehouseEntry.OperatorName 设为 string 非空（服务层通过 IHttpContextAccessor 获取当前用户名赋值，与项目现有 ContractAppService.GetCurrentUser() 模式一致），MaterialConsumption.OperatorName 设为 string? 可选（批量录入场景可省略）；服务层统一通过 IHttpContextAccessor 注入获取当前用户名赋值 OperatorName"
         },
         {
           "step": 3,
-          "action": "创建 2 个 Fluent API 配置文件",
-          "file": "Pocket.Server/Pocket.Server.EntityFramework.Core/Configs/WarehouseEntryConfig.cs",
-          "code_hint": "WarehouseEntryConfig: ContractId+ColorId 复合索引, EntryDate 索引; MaterialConsumptionConfig: ColorId 索引, MaterialId 索引, HasQueryFilter(IsDeleted==false); 更新 DefaultDbContext.cs 确保 Furion 自动发现新实体（无需手动添加 DbSet）"
+          "action": "扩展 ContractColor 实体（新增累计/成本/并发字段）",
+          "file": "Pocket.Server/Pocket.Server.EntityFramework.Core/Entities/ContractColor.cs",
+          "code_hint": "在现有 ContractColor 类中新增: CumulativeTotal(decimal) 累计入库总量、CumulativeFirstGrade(decimal) 累计一等品量、Cost(decimal) 成本、OtherCost(decimal?) 其他成本、RowVersion(byte[]) 乐观并发标记；将 CompletionStatus 类型从 int? 改为 string（值: '已完结'/'未完结'）；DemandQty 保持 string 不变，服务层比较时使用 decimal.TryParse（严禁 decimal.Parse，因 DemandQty 为 string(50) 可能非数值）。注意：当前 CompletionStatus 仅在实体定义和迁移中引用（int? 类型/MySQL int 列），无服务层代码直接读写，改型影响可控；EF Core 迁移将自动处理 int→varchar(20) 列类型变更，现有 NULL 值保持 NULL 无需数据迁移"
         },
         {
           "step": 4,
+          "action": "创建 2 个 Fluent API 配置文件 + 更新 ContractColorConfig",
+          "file": "Pocket.Server/Pocket.Server.EntityFramework.Core/Configs/WarehouseEntryConfig.cs",
+          "code_hint": "WarehouseEntryConfig: ContractId+ColorId 复合索引, EntryDate 索引; MaterialConsumptionConfig: ColorId 索引, HasQueryFilter(IsDeleted==false); 可选优化: MaterialId 索引（计划未要求但有益查询性能）; 更新 ContractColorConfig: 配置 RowVersion 为并发标记(TimestampValue), decimal 字段精度, CompletionStatus 改为 string 类型映射 varchar(20); DefaultDbContext 已使用 ApplyConfigurationsFromAssembly，无需手动添加 DbSet"
+        },
+        {
+          "step": 5,
           "action": "验证编译",
           "file": "",
           "code_hint": "cd Pocket.Server && dotnet build",
@@ -61,7 +71,7 @@
       "description": "后端服务 — WarehouseService（质检入库 + ContractColor 累计数据自动回写）",
       "acceptance_criteria": [
         "WarehouseEntry DTOs 已创建（WarehouseEntryInput/Output/DailyReportOutput）",
-        "IWarehouseService + WarehouseService 已创建（创建入库记录 → 自动回写 ContractColor 累计数据）",
+        "IWarehouseService + WarehouseService 已创建（创建入库记录前校验 Contract.Status==3 已审核 → 自动回写 ContractColor 累计数据；OrderNo 从 Contract 自动获取填充，ColorName 从 ContractColor.Name 自动获取填充）",
         "UpdateColorCumulative 包含乐观并发控制（ContractColor.RowVersion + DbUpdateConcurrencyException 捕获 + 最多 3 次重试），确保高并发下累计数据准确",
         "入库量达到要货数量时，ContractColor.CompletionStatus 自动变为「已完结」",
         "修改入库记录后自动重算累计数据",
@@ -80,13 +90,13 @@
           "step": 2,
           "action": "创建 IWarehouseService + WarehouseService（含累计回写逻辑）",
           "file": "Pocket.Server/Pocket.Server.Application/Warehouse/Services/IWarehouseService.cs",
-          "code_hint": "ITransient; Create(WarehouseEntryInput)→long: 校验合同已审核→创建记录→自动填充OrderNo/ColorName→UpdateColorCumulative; Update(long, WarehouseEntryInput): 更新记录→重算累计; Delete(long): 软删除→重算累计; GetList(pn,ps,startDate?,endDate?,contractId?)→PageOutput; GetById(long)→WarehouseEntryOutput; GetDailyReport(start,end)→List<DailyReportOutput>"
+          "code_hint": "IScoped（遵循项目现有服务注册约定，如 ContractService/FormulaService/WeighingService 均使用 IScoped）; Create(WarehouseEntryInput)→long: 校验合同已审核(Contract.Status==3)→创建记录→自动填充OrderNo(从Contract获取)/ColorName(从ContractColor.Name获取)/OperatorName(通过注入IHttpContextAccessor获取当前用户名)→UpdateColorCumulative; Update(long, WarehouseEntryInput): 更新记录→重算累计; Delete(long): 软删除→重算累计; GetList(pn,ps,startDate?,endDate?,contractId?)→PageOutput; GetById(long)→WarehouseEntryOutput; GetDailyReport(start,end)→List<DailyReportOutput>"
         },
         {
           "step": 3,
           "action": "实现 UpdateColorCumulative 核心逻辑",
           "file": "Pocket.Server/Pocket.Server.Application/Warehouse/Services/WarehouseService.cs",
-          "code_hint": "UpdateColorCumulative(colorId): int retries=3; while(retries-->0){ try{ 聚合该颜色所有未删除入库记录→CumulativeTotal=Sum(RollFirstGrade+GradedProduct+SeparateFabric+InternalTransfer+MillDowngrade+EdgeFabric)→CumulativeFirstGrade=Sum(RollFirstGrade)→判断CumulativeTotal>=DemandQty→CompletionStatus='已完结'/'未完结'→_colorRepo.Update(color)→return; } catch(DbUpdateConcurrencyException){ if(retries==0) throw; /* 乐观并发冲突重试 */ } } 注意：ContractColor 实体需添加 RowVersion(byte[]) 字段以支持乐观并发"
+          "code_hint": "UpdateColorCumulative(colorId): int retries=3; while(retries-->0){ try{ 聚合该颜色所有未删除入库记录→CumulativeTotal=Sum(RollFirstGrade+GradedProduct+SeparateFabric+InternalTransfer+MillDowngrade+EdgeFabric)→CumulativeFirstGrade=Sum(RollFirstGrade)→DemandQty为string类型，需decimal.TryParse(color.DemandQty,out var demand)判断→仅当TryParse成功且CumulativeTotal>=demand时设CompletionStatus='已完结'，否则为'未完结'→_colorRepo.Update(color)→return; } catch(DbUpdateConcurrencyException){ if(retries==0) throw; /* 乐观并发冲突重试 */ } } 注意：RowVersion 已在 FEAT-033 中添加到 ContractColor，此处直接使用即可。DemandQty为string类型(HasMaxLength(50))，严禁直接decimal.Parse，必须TryParse+失败时默认为0或跳过完结判断"
         },
         {
           "step": 4,
@@ -131,11 +141,12 @@
       "description": "后端服务 — ConsumptionService（物料消耗录入 + 成本自动核算）",
       "acceptance_criteria": [
         "Consumption DTOs 已创建（ConsumptionInput/ConsumptionItemInput/ConsumptionOutput/CostDetailOutput/CostItem）",
-        "IConsumptionService + ConsumptionService 已创建（批量录入消耗 → 自动重算 ContractColor.Cost）",
+        "IConsumptionService + ConsumptionService 已创建（批量录入消耗，校验 Contract.Status==3 已审核 → 自动重算 ContractColor.Cost）",
         "删除消耗记录后自动重算 ContractColor.Cost",
-        "成本计算：Cost = Sum(ConsumedQty × MaterialPrice) + OtherCost",
+        "修改消耗记录（单条更新 PUT）后自动重算 ContractColor.Cost",
+        "成本计算：Cost = Sum(ConsumedQty × MaterialPrice) + OtherCost（OtherCost 为 FEAT-033 中 ContractColor 新增字段，默认 null 视为 0，可后续手动录入）",
         "不填 MaterialPrice 时从物料主数据获取 UnitPrice",
-        "ConsumptionAppService 已创建，路由 /api/consumption/*（post, put, delete?id=, list?colorId=&pn=&ps=, cost-detail?colorId=, recalculate?colorId=）",
+        "ConsumptionAppService 已创建，路由 /api/consumption/*（post, put, delete?id=, list?colorId=&pn=&ps=, cost-detail?colorId=, recalculate?colorId=）；注意 /api/consumption/cost-detail 和 /api/dashboard/cost-breakdown 入参相同（colorId），但职责不同：cost-detail 面向消耗录入场景（实时查看当前颜色成本构成），cost-breakdown 面向报表看板场景（DashboardService 应调用 IConsumptionService.GetCostDetail 复用逻辑而非重复实现查询）",
         "dotnet build + 启动成功，Swagger 端点可见"
       ],
       "implementation_steps": [
@@ -149,13 +160,13 @@
           "step": 2,
           "action": "创建 IConsumptionService + ConsumptionService（含成本核算逻辑）",
           "file": "Pocket.Server/Pocket.Server.Application/Consumption/Services/IConsumptionService.cs",
-          "code_hint": "ITransient; Create(ConsumptionInput): 校验合同已审核→遍历Items→查找物料→不填MaterialPrice则从物料主数据获取→Insert记录→RecalculateCost; RecalculateCost(colorId): Sum(ConsumedQty*MaterialPrice)→color.Cost=totalCost+OtherCost; Update(long, ConsumptionItemInput): 更新→重算; Delete(long): 软删除→重算; GetList(colorId?,pn,ps)→PageOutput; GetCostDetail(colorId)→CostDetailOutput"
+          "code_hint": "IScoped（遵循项目现有服务注册约定）; Create(ConsumptionInput): 校验合同已审核(Contract.Status==3)→遍历Items→查找物料→不填MaterialPrice则从物料主数据获取→Insert记录(OperatorName=通过IHttpContextAccessor获取当前用户名)→RecalculateCost; RecalculateCost(colorId): Sum(ConsumedQty*MaterialPrice)→color.Cost=totalCost+(color.OtherCost??0); Update(long, ConsumptionItemInput): 更新单条消耗记录→重算; Delete(long): 软删除→重算; GetList(colorId?,pn,ps)→PageOutput; GetCostDetail(colorId)→CostDetailOutput"
         },
         {
           "step": 3,
           "action": "创建 ConsumptionAppService",
           "file": "Pocket.Server/Pocket.Server.Application/Consumption/ConsumptionAppService.cs",
-          "code_hint": "IDynamicApiController; POST /api/consumption/post, PUT /api/consumption/put, DELETE /api/consumption/delete?id=, GET /api/consumption/list?colorId=&pn=&ps=, GET /api/consumption/cost-detail?colorId=, POST /api/consumption/recalculate?colorId="
+          "code_hint": "IDynamicApiController; POST /api/consumption/post, PUT /api/consumption/put?id=（参照项目现有 ContractAppService 的 [FromQuery] long id 模式）, DELETE /api/consumption/delete?id=, GET /api/consumption/list?colorId=&pn=&ps=, GET /api/consumption/cost-detail?colorId=, POST /api/consumption/recalculate?colorId="
         },
         {
           "step": 4,
@@ -193,8 +204,8 @@
       "test_type": "api_runtime",
       "description": "后端服务 — DashboardService（销售/生产/消耗报表聚合查询 + 明细分页）",
       "acceptance_criteria": [
-        "Dashboard DTOs 已创建（SalesSummary(含MonthlyCount,CustomerDistribution), ProductionSummary(含DailyInput), ConsumptionSummary(含MaterialTop,DailyConsumption), SalesDetailRow, ProductionDetailRow, ConsumptionDetailRow）",
-        "IDashboardService + DashboardService 已创建（3 个汇总 + 3 个明细 + 成本构成）",
+        "Dashboard DTOs 已创建（SalesSummary(含MonthlyCount,CustomerDistribution), ProductionSummary(含DailyInput,DailyFirstGradeRate[]用于一等品率柱状图 — 计划扩展：计划中未定义此类，但前端一等品率柱状图需要此数据), ConsumptionSummary(含MaterialTop,DailyConsumption), SalesDetailRow, ProductionDetailRow, ConsumptionDetailRow）",
+        "IDashboardService + DashboardService 已创建（3 个汇总 + 3 个明细 + 成本构成）；GetCostBreakdown(colorId) 应通过注入 IConsumptionService 调用 GetCostDetail 复用逻辑，避免与 /api/consumption/cost-detail 重复实现查询",
         "聚合查询使用 LINQ GroupBy + EF Core ToList 后内存计算",
         "DashboardAppService 已创建，路由 /api/dashboard/*",
         "dotnet build + 启动成功，Swagger 端点可见"
@@ -204,19 +215,19 @@
           "step": 1,
           "action": "创建 Dashboard DTOs",
           "file": "Pocket.Server/Pocket.Server.Application/Dashboard/Dtos/SalesSummary.cs",
-          "code_hint": "SalesSummary: TotalContracts, TotalOrderAmount, MonthlyTrend[]{Month,Count,Amount}, CustomerDist[]{Customer,Amount}; ProductionSummary: ScheduledCount, UnscheduledCount, DailyInputTrend[]{Date,Qty}; ConsumptionSummary: TopMaterials[]{MaterialName,TotalQty}, DailyTrend[]{Date,Qty}; SalesDetailRow/ProductionDetailRow/ConsumptionDetailRow 明细行类"
+          "code_hint": "SalesSummary: TotalContracts, TotalOrderAmount, MonthlyTrend[]{Month,Count,Amount}, CustomerDist[]{Customer,Amount}; ProductionSummary: ScheduledCount, UnscheduledCount, DailyInputTrend[]{Date,Qty}, DailyFirstGradeRate[]{Date,Rate(decimal)}(从WarehouseEntry按日聚合一等品率=CumulativeFirstGrade/CumulativeTotal); ConsumptionSummary: TopMaterials[]{MaterialName,TotalQty}, DailyTrend[]{Date,Qty}; SalesDetailRow/ProductionDetailRow/ConsumptionDetailRow 明细行类"
         },
         {
           "step": 2,
           "action": "创建 IDashboardService + DashboardService",
           "file": "Pocket.Server/Pocket.Server.Application/Dashboard/Services/IDashboardService.cs",
-          "code_hint": "ITransient; GetSalesSummary(start?,end?)→SalesSummary: Contract+ContractColor聚合→GroupBy Month→CustomerDist; GetProductionSummary(start?,end?)→ProductionSummary: ContractColor→SchedulingStatus分组→ProductionPlan投坯量; GetConsumptionSummary(start?,end?,materialType?)→ConsumptionSummary: MaterialConsumption→Top10+DailyTrend; GetSalesDetail/ProductionDetail/ConsumptionDetail(start?,end?,pn,ps)→PageOutput; GetCostBreakdown(colorId)→CostDetailOutput"
+          "code_hint": "IScoped（遵循项目现有服务注册约定）; GetSalesSummary(start?,end?)→SalesSummary: Contract+ContractColor聚合→GroupBy Month→CustomerDist; GetProductionSummary(start?,end?)→ProductionSummary: ContractColor→SchedulingStatus分组→ProductionPlan投坯量→额外从WarehouseEntry按日聚合一等品率填充DailyFirstGradeRate(Rate=FirstGrade/Total); GetConsumptionSummary(start?,end?,materialType?)→ConsumptionSummary: MaterialConsumption→Top10+DailyTrend; GetSalesDetail/ProductionDetail/ConsumptionDetail(start?,end?,pn,ps)→PageOutput; GetCostBreakdown(colorId)→注入IConsumptionService.GetCostDetail复用"
         },
         {
           "step": 3,
           "action": "创建 DashboardAppService",
           "file": "Pocket.Server/Pocket.Server.Application/Dashboard/DashboardAppService.cs",
-          "code_hint": "IDynamicApiController; SalesSummary, ProductionSummary, ConsumptionSummary, SalesDetail, ProductionDetail, ConsumptionDetail, CostBreakdown"
+          "code_hint": "IDynamicApiController; 参照项目现有 ContractAppService 路由模式，使用显式 [HttpGet(\"sales-summary\")] 等特性标注路由（避免依赖 Furion 自动 kebab-case 转换）；GET /api/dashboard/sales-summary?start=&end=, GET /api/dashboard/production-summary?start=&end=, GET /api/dashboard/consumption-summary?start=&end=&materialType=, GET /api/dashboard/sales-detail?start=&end=&pageNumber=&pageSize=, GET /api/dashboard/production-detail?start=&end=&pageNumber=&pageSize=, GET /api/dashboard/consumption-detail?start=&end=&pageNumber=&pageSize=, GET /api/dashboard/cost-breakdown?colorId="
         },
         {
           "step": 4,
@@ -257,10 +268,10 @@
       "acceptance_criteria": [
         "EF Core 迁移已生成并包含 WarehouseEntry/MaterialConsumption 新表",
         "迁移已应用到 MySQL 数据库",
-        "后端启动成功，Swagger 显示所有质量成本 API 端点",
-        "Warehouse API 可调用（创建/列表/详情/每日汇总）",
-        "Consumption API 可调用（录入/列表/成本明细）",
-        "Dashboard API 可调用（3 汇总 + 3 明细 + 成本构成）"
+        "后端启动成功，Swagger 显示所有质量成本 API 端点，且通过 HTTP 请求验证核心端点可达（warehouse/list → 200, consumption/list → 200, dashboard/sales-summary → 200）",
+        "Warehouse API 可调用（post, put, delete, list, get-by-id, daily-report）",
+        "Consumption API 可调用（post, put, delete, list, cost-detail, recalculate）",
+        "Dashboard API 可调用（sales-summary, production-summary, consumption-summary, sales-detail, production-detail, consumption-detail, cost-breakdown）"
       ],
       "implementation_steps": [
         {
@@ -281,7 +292,7 @@
           "step": 3,
           "action": "启动后端验证 Swagger 端点",
           "file": "",
-          "code_hint": "启动后端，访问 Swagger UI，确认 warehouse/consumption/dashboard 所有端点可见可调用"
+          "code_hint": "启动后端，通过 Swagger UI 或 curl 验证 API 端点可达（使用实际启动端口，默认 5000）：curl http://localhost:{port}/api/warehouse/list?pn=1&ps=10 → 200; curl http://localhost:{port}/api/consumption/list?pn=1&ps=10 → 200; curl http://localhost:{port}/api/dashboard/sales-summary → 200; 同时在 Swagger UI 确认所有端点文档可见"
         }
       ],
       "test_file": "tests/api-runtime/feat-037-quality-cost-migration.spec.ts",
@@ -303,9 +314,9 @@
       "acceptance_criteria": [
         "warehouseModel.ts 类型已创建（WarehouseEntryInfo, WarehouseEntryForm, DailyReportInfo）",
         "consumptionModel.ts 类型已创建（ConsumptionInfo, ConsumptionForm, CostDetailInfo）",
-        "warehouse.ts + consumption.ts API 已创建",
-        "质检入库页已创建（选合同→选颜色→填质检数据→保存 + 入库记录列表）",
-        "消耗统计页已创建（选合同→选颜色→搜索物料→添加消耗→保存 + 消耗记录列表 + 成本汇总）",
+        "warehouse.ts + consumption.ts API 已创建（遵循项目现有 API 文件的 URL 构造模式，使用 /api/warehouse/* 和 /api/consumption/* 基路径）",
+        "质检入库页已创建（选合同→选颜色→填质检数据→保存 + 入库记录列表），含 EntryForm.vue 子组件",
+        "消耗统计页已创建（选合同→选颜色→搜索物料→添加消耗→保存 + 消耗记录列表 + 成本汇总），含 ConsumptionForm.vue 子组件",
         "CRUD 操作正常"
       ],
       "implementation_steps": [
@@ -331,13 +342,13 @@
           "step": 4,
           "action": "创建质检入库页面 + EntryForm 子组件",
           "file": "Pocket.Vue/src/pages/quality/warehouse/index.vue",
-          "code_hint": "index.vue 主页面: 操作区(选合同弹窗→选颜色下拉→显示已有累计数据) + 入库记录列表(日期筛选+t-table); EntryForm.vue 子组件: 质检录入表单(RollFirstGrade/RollCount/GradedProduct/SeparateFabric/Rework/InternalTransfer/MillDowngrade/EdgeFabric/PendingRedye/RedyeReason/GradeReason)→保存调用 warehouse.create"
+          "code_hint": "index.vue 主页面: 操作区(选合同弹窗→选颜色下拉→显示已有累计数据) + 入库记录列表(日期筛选+t-table); EntryForm.vue 子组件位于 Pocket.Vue/src/pages/quality/warehouse/EntryForm.vue: 质检录入表单(RollFirstGrade/RollCount/GradedProduct/SeparateFabric/Rework/InternalTransfer/MillDowngrade/EdgeFabric/PendingRedye/RedyeReason/GradeReason)→保存调用 warehouse.create"
         },
         {
           "step": 5,
           "action": "创建消耗统计页面 + ConsumptionForm 子组件",
           "file": "Pocket.Vue/src/pages/quality/consumption/index.vue",
-          "code_hint": "index.vue 主页面: 操作区(选合同→选颜色) + 消耗记录列表 + 成本汇总(总成本+各物料占比); ConsumptionForm.vue 子组件: 消耗录入表单(搜索物料+添加消耗行 materialId/consumedQty/materialPrice→批量保存调用 consumption.create)"
+          "code_hint": "index.vue 主页面: 操作区(选合同→选颜色) + 消耗记录列表 + 成本汇总(总成本+各物料占比); ConsumptionForm.vue 子组件位于 Pocket.Vue/src/pages/quality/consumption/ConsumptionForm.vue: 消耗录入表单(搜索物料+添加消耗行 materialId/consumedQty/materialPrice→批量保存调用 consumption.create)"
         },
         {
           "step": 6,
@@ -371,7 +382,7 @@
       "test_type": "e2e",
       "description": "前端 — 数据报表看板（3 Tab + ECharts 图表 + 明细表格）+ 路由",
       "acceptance_criteria": [
-        "dashboardModel.ts 类型已创建（SalesSummary, ProductionSummary, ConsumptionSummary 等及 MonthlyCount, CustomerDistribution, DailyInput, MaterialTop, DailyConsumption 子类型）",
+        "dashboardModel.ts 类型已创建（SalesSummary, ProductionSummary, ConsumptionSummary 及 MonthlyCount, CustomerDistribution, DailyInput, MaterialTop, DailyConsumption 子类型；SalesDetailRow, ProductionDetailRow, ConsumptionDetailRow 明细行类型，匹配后端 FEAT-036 对应 DTO）",
         "dashboard.ts API 已创建（7 个函数对应后端端点）",
         "Chart.vue 通用图表组件已创建（ECharts 封装，支持 resize）",
         "报表中心页面已创建（日期选择 + 3 Tab: 销售数据/生产数据/染料消耗）",
@@ -386,7 +397,7 @@
           "step": 1,
           "action": "创建 Dashboard API 类型和接口",
           "file": "Pocket.Vue/src/api/model/dashboardModel.ts",
-          "code_hint": "SalesSummary: totalContracts, totalOrderAmount, monthlyTrend[]{month,count,amount}, customerDist[]{customer,amount}; ProductionSummary: scheduledCount, unscheduledCount, dailyInputTrend[]{date,qty}; ConsumptionSummary: topMaterials[]{materialName,totalQty}, dailyTrend[]{date,qty}; SalesDetailRow/ProductionDetailRow/ConsumptionDetailRow 明细行类型"
+          "code_hint": "SalesSummary: totalContracts, totalOrderAmount, monthlyTrend[]{month,count,amount}, customerDist[]{customer,amount}; ProductionSummary: scheduledCount, unscheduledCount, dailyInputTrend[]{date,qty}, dailyFirstGradeRate[]{date,rate}(匹配后端 FEAT-036 DailyFirstGradeRate，用于一等品率柱状图); ConsumptionSummary: topMaterials[]{materialName,totalQty}, dailyTrend[]{date,qty}; SalesDetailRow/ProductionDetailRow/ConsumptionDetailRow 明细行类型"
         },
         {
           "step": 2,
@@ -428,10 +439,20 @@
         "e2e_tests_passed": false,
         "required_tests": [
           "quality_dashboard_page_access",
+          "dashboard_sales_tab_line_chart",
+          "dashboard_sales_tab_pie_chart",
+          "dashboard_sales_tab_bar_chart",
+          "dashboard_sales_tab_detail_table",
+          "dashboard_production_tab_line_chart",
+          "dashboard_production_tab_pie_chart",
+          "dashboard_production_tab_bar_chart",
+          "dashboard_production_tab_detail_table",
+          "dashboard_consumption_tab_top10_bar",
+          "dashboard_consumption_tab_trend_line",
+          "dashboard_consumption_tab_detail_table",
           "dashboard_tab_switch",
           "dashboard_date_picker",
-          "dashboard_charts_rendered",
-          "dashboard_detail_table"
+          "dashboard_charts_resize"
         ]
       }
     },
@@ -464,13 +485,13 @@
           "step": 2,
           "action": "实现质检入库流程测试",
           "file": "tests/e2e/feat-040-quality-cost-full-flow.spec.ts",
-          "code_hint": "API 创建已审核合同+颜色(DemandQty=100)→导航到质检入库页→选择合同颜色→填质检数据(RollFirstGrade=80)→保存→通过 API 验证 CumulativeTotal=80, CompletionStatus='未完结'→再录入(RollFirstGrade=30, 使总计=110)→验证 CompletionStatus='已完结'→删除第二条记录→验证 CumulativeTotal=80, CompletionStatus='未完结'（已完结回退验证）"
+          "code_hint": "API 创建已审核合同+颜色(DemandQty=100)→导航到质检入库页→选择合同颜色→填质检数据(RollFirstGrade=80)→保存→通过 API 验证 CumulativeTotal=80, CompletionStatus='未完结'→再录入(RollFirstGrade=30, 使总计=110)→验证 CompletionStatus='已完结'→修改第二条记录(RollFirstGrade=20)→验证 CumulativeTotal=100, CompletionStatus='已完结'→删除第二条记录→验证 CumulativeTotal=80, CompletionStatus='未完结'（已完结回退验证）"
         },
         {
           "step": 3,
           "action": "实现消耗+成本核算流程测试",
           "file": "tests/e2e/feat-040-quality-cost-full-flow.spec.ts",
-          "code_hint": "导航到消耗统计页→选择合同颜色→搜索物料A→添加消耗(Qty=5, Price=10)→搜索物料B→添加消耗(Qty=3, Price=20)→批量保存→通过 API 验证 ContractColor.Cost=110(50+60)→查看成本明细验证物料A占比45.5%、物料B占比54.5%→删除物料B消耗→验证 Cost=50（重算验证）"
+          "code_hint": "导航到消耗统计页→选择合同颜色→搜索物料A→添加消耗(Qty=5, Price=10)→搜索物料B→添加消耗(Qty=3, Price=20)→批量保存→通过 API 验证 ContractColor.Cost=110(50+60)→查看成本明细验证物料A占比45.5%、物料B占比54.5%→修改物料A消耗(Qty=8, Price=10)→验证 Cost=140(80+60, 重算验证)→删除物料B消耗→验证 Cost=80（重算验证）"
         },
         {
           "step": 4,
@@ -493,14 +514,18 @@
         "e2e_tests_created": false,
         "e2e_tests_passed": false,
         "required_tests": [
-          "warehouse_entry_cumulative",
-          "warehouse_completion_status",
-          "warehouse_delete_recalculate",
-          "consumption_cost_calculation",
-          "consumption_delete_recalculate",
-          "cost_detail_breakdown",
-          "dashboard_charts_and_tables",
-          "full_e2e_flow"
+          "warehouse_entry_create_and_cumulative_update",
+          "warehouse_entry_update_and_cumulative_recalculate",
+          "warehouse_completion_status_auto_set",
+          "warehouse_delete_recalculate_and_status_rollback",
+          "consumption_batch_create_cost_calculation",
+          "consumption_update_cost_recalculate",
+          "consumption_delete_cost_recalculate",
+          "cost_detail_material_ratio_breakdown",
+          "dashboard_sales_tab_charts_and_table",
+          "dashboard_production_tab_charts_and_table",
+          "dashboard_consumption_tab_charts_and_table",
+          "full_e2e_flow_quote_to_report"
         ]
       }
     }
