@@ -578,12 +578,13 @@
         }
       ],
       "test_file": "tests/e2e/feat-031-frontend-production-weighing.spec.ts",
-      "status": "pending",
+      "status": "passed",
       "failure_info": null,
+      "completed_at": "2026-04-02T21:00:00Z",
       "verification": {
         "api_routes_checked": true,
-        "e2e_tests_created": false,
-        "e2e_tests_passed": false,
+        "e2e_tests_created": true,
+        "e2e_tests_passed": true,
         "required_tests": [
           "production_sidebar_menu",
           "production_plan_page_access",
@@ -592,6 +593,27 @@
           "weighing_detail_page",
           "weighing_task_page_access",
           "weighing_task_bin_inputs"
+        ],
+        "verified_at": "2026-04-02T21:00:00Z"
+      },
+      "review": {
+        "last_review_at": "2026-04-02T20:00:00Z",
+        "reviewer": "superpowers:code-reviewer",
+        "status": "passed",
+        "issues": {
+          "critical": 0,
+          "important": 0,
+          "minor": 0
+        },
+        "fixes_applied": [
+          "C1: generateWeighingRecord 路由修正为路径段 /generate/{formulaId}（匹配后端 [HttpPost(\"generate/{formulaId}\")]）",
+          "C2: updateWeighingStatus 改为 data body 发送 {id, status}（匹配后端 WeighingStatusInput）",
+          "C3: WeighingTaskForm 添加 colorName 字段，助剂称量页提交时传入 selectedColor.colorName",
+          "I1: UnscheduledColorInfo.demandQty 类型从 number|null 改为 string|null（匹配后端 string 类型）",
+          "I2: plan 页面 addToSelected 中 demandQty 添加 Number() 转换",
+          "I3: 移除 weighing/index.vue 中未使用的 WEIGHING_STATUS 导入",
+          "I4: Detail.vue 守卫逻辑移入 onMounted，无效 ID 不再触发 fetchDetail",
+          "I5: planDate 初始化改用本地日期（避免 UTC 时区偏差）"
         ]
       }
     },

@@ -36,6 +36,30 @@ export default [
         component: () => import('@/pages/production/formula/Detail.vue'),
         meta: { title: '处方详情' },
       },
+      {
+        path: 'plan',
+        name: 'ProductionPlan',
+        component: () => import('@/pages/production/plan/index.vue'),
+        meta: { title: '生产计划' },
+      },
+      {
+        path: 'weighing',
+        name: 'ProductionWeighing',
+        component: () => import('@/pages/production/weighing/index.vue'),
+        meta: { title: '称料管理' },
+      },
+      {
+        path: 'weighing/detail/:id',
+        name: 'ProductionWeighingDetail',
+        component: () => import('@/pages/production/weighing/Detail.vue'),
+        meta: { title: '称料详情' },
+      },
+      {
+        path: 'weighing-task',
+        name: 'ProductionWeighingTask',
+        component: () => import('@/pages/production/weighing-task/index.vue'),
+        meta: { title: '助剂称量' },
+      },
     ],
   },
 ];
