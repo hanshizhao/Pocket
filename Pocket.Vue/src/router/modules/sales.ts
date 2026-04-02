@@ -30,6 +30,30 @@ export default [
         component: () => import('@/pages/sales/offer/Detail.vue'),
         meta: { title: '报价详情' },
       },
+      {
+        path: 'contract',
+        name: 'SalesContract',
+        component: () => import('@/pages/sales/contract/index.vue'),
+        meta: { title: '合同管理' },
+      },
+      {
+        path: 'contract/create',
+        name: 'SalesContractCreate',
+        component: () => import('@/pages/sales/contract/Create.vue'),
+        meta: { title: '新建合同' },
+      },
+      {
+        path: 'contract/edit/:id',
+        name: 'SalesContractEdit',
+        component: () => import('@/pages/sales/contract/Create.vue'),
+        meta: { title: '编辑合同' },
+      },
+      {
+        path: 'contract/detail/:id',
+        name: 'SalesContractDetail',
+        component: () => import('@/pages/sales/contract/Detail.vue'),
+        meta: { title: '合同详情' },
+      },
     ],
   },
 ];

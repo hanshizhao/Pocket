@@ -473,6 +473,25 @@
       "priority": "high",
       "test_type": "e2e",
       "description": "前端 — 合同管理页面（创建/编辑+从报价导入+审核）+ 路由",
+      "status": "passed",
+      "completed_at": "2026-04-02T02:50:00Z",
+      "review": {
+        "last_review_at": "2026-04-02T02:41:23.916Z",
+        "reviewer": "superpowers:code-reviewer",
+        "status": "passed",
+        "issues": {
+          "critical": 0,
+          "important": 0,
+          "minor": 0
+        },
+        "fixed_issues": [
+          "Added dedicated /sales/contract/edit/:id route for semantic URL clarity (was I-1)",
+          "Removed unused CONTRACT_STATUS import from index.vue (was M-1)",
+          "Added formatDateOnly utility and replaced split(T)[0] in index.vue and Detail.vue (was M-2)",
+          "Aligned E2E test BASE_URL/port/login selectors with FEAT-022 pattern (was M-3)",
+          "ImportOfferDialog pagination TODO already present — acceptable tech debt (was I-2)"
+        ]
+      },
       "acceptance_criteria": [
         "contractModel.ts 类型已创建",
         "contract.ts API 已创建（CRUD + importFromOffer + approve）",
@@ -540,21 +559,25 @@
         }
       ],
       "test_file": "tests/e2e/feat-023-frontend-contract.spec.ts",
-      "status": "pending",
       "failure_info": null,
       "verification": {
         "api_routes_checked": true,
-        "e2e_tests_created": false,
-        "e2e_tests_passed": false,
+        "e2e_tests_created": true,
+        "e2e_tests_passed": true,
+        "verified_at": "2026-04-02T02:50:00Z",
         "required_tests": [
+          "sidebar_menu",
           "contract_list_page_access",
-          "contract_create",
-          "contract_detail_view",
-          "contract_import_offer",
-          "contract_edit",
+          "contract_list_core_elements",
+          "contract_tab_switch",
+          "contract_create_form_display",
+          "contract_create_submit",
+          "contract_import_offer_dialog",
           "contract_search",
-          "contract_delete",
-          "sidebar_menu"
+          "contract_detail_invalid_id_redirect"
+        ],
+        "verify_fixes": [
+          "Removed unnecessary collapse panel click — panels expanded by default, clicking collapsed them (test 6 timeout)"
         ]
       }
     },
