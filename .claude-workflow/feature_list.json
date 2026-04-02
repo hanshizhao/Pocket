@@ -665,12 +665,13 @@
         }
       ],
       "test_file": "tests/e2e/feat-032-production-full-flow.spec.ts",
-      "status": "pending",
+      "status": "passed",
       "failure_info": null,
+      "completed_at": "2026-04-02T22:30:00Z",
       "verification": {
         "api_routes_checked": true,
-        "e2e_tests_created": false,
-        "e2e_tests_passed": false,
+        "e2e_tests_created": true,
+        "e2e_tests_passed": true,
         "required_tests": [
           "formula_create_update_use",
           "formula_import_template",
@@ -678,6 +679,30 @@
           "production_plan_flow",
           "weighing_flow",
           "weighing_task_flow"
+        ]
+      },
+      "review": {
+        "last_review_at": "2026-04-02T22:00:00Z",
+        "reviewer": "superpowers:code-reviewer",
+        "status": "passed",
+        "issues": {
+          "critical": 0,
+          "important": 0,
+          "minor": 0
+        },
+        "fixes_applied": [
+          "C1: 新增 test 5.1 通过 API 直接调用 POST /api/weighing/generate/{formulaId} 生成称料单，满足验收标准",
+          "C2: test 3 用量断言从 not.toBeEmpty() 改为 toBeCloseTo(3.0, 1)，精确验证轧染用量计算公式",
+          "I1: 新增 test 1.2 修改处方步骤，导航到 /production/formula/edit/:id 修改染料浓度，满足验收标准",
+          "I2: 处方完整流程组(1.2~1.6)关键步骤从 if isVisible 改为 expect().toBeVisible()，消除静默跳过",
+          "I3: 核心流程步骤(1.4/1.5/1.6)移除 waitForResponse().catch()，让超时正确报错",
+          "I4: 引入共享状态 createdFormulaId，serial 组内测试通过 ID 定位具体处方",
+          "I5: 提交操作从 waitForTimeout 改为 waitForResponse 捕获 API 响应",
+          "M1: 移除未使用的 waitForApi 辅助函数，替换为 getAdminToken()",
+          "M2: test 8 console listener 移至循环前单次注册",
+          "I6: 生产计划测试(4.2/4.3/4.4) if(isVisible)→expect().toBeVisible()，移除 catch() 吞异常",
+          "I7: 处方导入模板测试(test 2)移除 .catch() 吞异常",
+          "I8: beforeAll 物料编码添加 Date.now() 后缀避免重复冲突"
         ]
       }
     }
